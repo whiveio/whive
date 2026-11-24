@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
   "about": "Whive invariants. Every value here was taken from a named source, not from the tree being checked. Change a value only in a commit of its own with subject prefix 'whive-golden:', never in a merge or rebase commit.",
-
   "reference": {
     "deployed_code": "origin/master 889dcb01e6 (Whive Core 22.2.2, autotools). This is the code that produced the deployed mainnet and testnet chains.",
     "upstream_base": "v31.2",
@@ -13,15 +12,10 @@
       "how": "Three full mainnet reindexes on the v30.4 line, all bit-identical, zero rejections."
     }
   },
-
   "decisions_pending": {
-    "regtest_identity": "Master's regtest used magic b0fa5dac, base58 prefixes 112/197/240 and genesis (1580662895, nonce 2, hash 4068eeb9...). Those were lost when upstream's 382b692a50 split chainparams into src/kernel/ and Bitcoin's regtest arrived in their place; 2c9ae252d3 then made that Whive-usable (wvrt, 200 WHV, yespower genesis hash) without restoring the rest. Restore master's, or keep the current values.",
-    "testnet_min_difficulty_rule": "fc45c09c63 added to GetNextWorkRequired: on chains with fPowAllowMinDifficultyBlocks, return powLimit when a block arrives more than 2 x nPowTargetSpacing after its parent. Master never does this, so old and new testnet nodes disagree on validity. Mainnet is unaffected (flag false).",
-    "halving_cutoff": "Master returns 0 subsidy at halvings >= 100; for 64..99 the 64-bit shift is undefined (on x86 likely 200 WHV again). 231a61b853 changed it to >= 64, which is upstream's bound. Takes effect at height 13,440,000 (~255 years). Recommendation: keep 64 and record it as a deliberate divergence.",
-    "testnet4": "Not present on master. Either a dormant Whive-native chain (own genesis, magic, tw4, no seeds) or removed. Whatever is chosen, it must not carry Bitcoin's identity; see chains.testnet4.must_not.",
+    "testnet_min_difficulty_rule": "Not ported: the rebuild keeps origin/master's unconditional DarkGravityWave on testnet, so it stays compatible with deployed testnet nodes. fc45c09c63 on the upgrade line returned powLimit after a 2 x spacing gap. Revisit only if Whive's testnet is meant to adopt that rule everywhere.",
     "client_version": "Advisor proposal: MAJOR.MINOR = upstream tag (31.2), BUILD = Whive revision on that base (31.2.0, 31.2.1, ...), CLIENT_NAME stays Whive Core."
   },
-
   "chains": {
     "main": {
       "class": "deployed_consensus",
@@ -30,9 +24,19 @@
       "p2p_port": 8372,
       "rpc_port": 1867,
       "bech32_hrp": "wv",
-      "base58": {"pubkey": 73, "script": 10, "secret": 128, "ext_public": "0488b21e", "ext_secret": "0488ade4"},
+      "base58": {
+        "pubkey": 73,
+        "script": 10,
+        "secret": 128,
+        "ext_public": "0488b21e",
+        "ext_secret": "0488ade4"
+      },
       "genesis": {
-        "time": 1580658322, "nonce": 63992, "bits": "1f00ffff", "version": 1, "reward_coins": 200,
+        "time": 1580658322,
+        "nonce": 63992,
+        "bits": "1f00ffff",
+        "version": 1,
+        "reward_coins": 200,
         "hash": "00006142c9cae8009a078004c219fdb5d4a9116d8508e348d430c1be24e3d68a",
         "merkle": "b8044cb70912edd89be0c1149740e02ec0f56aea172f2344db5b5ce4b8834cab"
       },
@@ -42,17 +46,46 @@
       "pow_target_timespan": 1209600,
       "pow_allow_min_difficulty_blocks": false,
       "pow_no_retargeting": false,
-      "heights": {"bip34": 17, "bip65": 1, "bip66": 1, "csv": 6048, "segwit": 6048},
+      "heights": {
+        "bip34": 17,
+        "bip65": 1,
+        "bip66": 1,
+        "csv": 6048,
+        "segwit": 6048
+      },
       "minimum_chain_work": "105a2324f520",
-      "default_assume_valid": {"hash": "0000000216700af2d51c964a855639820bbac4e60dfb546f2d1e565595e2a012", "height": 135000},
+      "default_assume_valid": {
+        "hash": "0000000216700af2d51c964a855639820bbac4e60dfb546f2d1e565595e2a012",
+        "height": 135000
+      },
       "taproot": {
-        "bit": 2, "start_time": 1675333403, "timeout": 1684837403, "min_activation_height": 177408,
-        "threshold": 1915, "period": 2016,
+        "bit": 2,
+        "start_time": 1675333403,
+        "timeout": 1684837403,
+        "min_activation_height": 177408,
+        "threshold": 1915,
+        "period": 2016,
         "observed": "active since 177408 (getdeploymentinfo on a copy of mainnet at height 313081, 2026-11-17)"
       },
-      "dns_seeds": ["seed.radi.network", "seed.raditech.online"]
+      "dns_seeds": [
+        "seed.radi.network",
+        "seed.raditech.online"
+      ],
+      "chain_tx_data": {
+        "time": 1794539156,
+        "tx_count": 720516,
+        "source": "getchaintxstats 4096 at height 349000 on mujina"
+      },
+      "assumeutxo": {
+        "entries": [],
+        "why": "The upgrade line's entry at 255759 had m_chain_tx_count = 2 (impossible: the chain had over 255759 coinbases by then) and an unverifiable hash. Left empty until a snapshot is produced and verified."
+      },
+      "headers_sync": {
+        "commitment_period": 409,
+        "redownload_buffer_size": 10490,
+        "source": "contrib/devtools/headerssync-params.py with GENESIS_TIME 2020-02-02, MINCHAINWORK_HEADERS 135000, 2026-11-18"
+      }
     },
-
     "test": {
       "class": "deployed_consensus",
       "source": "origin/master src/chainparams.cpp, src/chainparamsbase.cpp",
@@ -60,9 +93,19 @@
       "p2p_port": 18373,
       "rpc_port": 18867,
       "bech32_hrp": "tw",
-      "base58": {"pubkey": 135, "script": 196, "secret": 239, "ext_public": "043587cf", "ext_secret": "04358394"},
+      "base58": {
+        "pubkey": 135,
+        "script": 196,
+        "secret": 239,
+        "ext_public": "043587cf",
+        "ext_secret": "04358394"
+      },
       "genesis": {
-        "time": 1580661362, "nonce": 156465, "bits": "1f00ffff", "version": 1, "reward_coins": 200,
+        "time": 1580661362,
+        "nonce": 156465,
+        "bits": "1f00ffff",
+        "version": 1,
+        "reward_coins": 200,
         "hash": "0000157d78958880aae69e4b3e131e12c5ccccb9fcca4fb90dc60e0909e2c507",
         "merkle": "b8044cb70912edd89be0c1149740e02ec0f56aea172f2344db5b5ce4b8834cab"
       },
@@ -72,32 +115,56 @@
       "pow_target_timespan": 1209600,
       "pow_allow_min_difficulty_blocks": true,
       "pow_no_retargeting": false,
-      "heights": {"bip34": 17, "bip65": 1, "bip66": 1, "csv": 103000, "segwit": 105000},
+      "heights": {
+        "bip34": 17,
+        "bip65": 1,
+        "bip66": 1,
+        "csv": 103000,
+        "segwit": 105000
+      },
       "minimum_chain_work": "0",
-      "default_assume_valid": {"hash": "0", "height": 0},
-      "taproot": {"bit": 2, "start_time": 1619222400, "timeout": 1628640000, "min_activation_height": 0, "threshold": 1512, "period": 2016},
-      "dns_seeds": ["testnet.radinetwork.com"]
+      "default_assume_valid": {
+        "hash": "0",
+        "height": 0
+      },
+      "taproot": {
+        "bit": 2,
+        "start_time": 1619222400,
+        "timeout": 1628640000,
+        "min_activation_height": 0,
+        "threshold": 1512,
+        "period": 2016
+      },
+      "dns_seeds": [
+        "testnet.radinetwork.com"
+      ]
     },
-
     "signet": {
       "class": "whive_choice",
       "source": "2c9ae252d3 (regtest and signet update) and the Whive-native port change on the upgrade line. Master's signet was Bitcoin's (tb, 38333/38332, 50 coin genesis).",
       "p2p_port": 38372,
       "rpc_port": 38867,
       "bech32_hrp": "twv",
-      "base58": {"pubkey": 111, "script": 196, "secret": 239},
+      "base58": {
+        "pubkey": 111,
+        "script": 196,
+        "secret": 239
+      },
       "genesis": {
-        "time": 1598918400, "nonce": 0, "bits": "207fffff", "version": 1, "reward_coins": 200,
+        "time": 1598918400,
+        "nonce": 0,
+        "bits": "207fffff",
+        "version": 1,
+        "reward_coins": 200,
         "hash": "49c2829c52c050fcf804d0426047e30da99db94c748578ef30328f7702a5a468",
         "merkle": "b8044cb70912edd89be0c1149740e02ec0f56aea172f2344db5b5ce4b8834cab"
       },
       "pow_limit": "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "subsidy_halving_interval": 210000
     },
-
     "regtest": {
       "class": "whive_choice",
-      "source": "Decided values: 2c9ae252d3 and master. See decisions_pending.regtest_identity for magic, base58 and genesis.",
+      "source": "2c9ae252d3 and the upgrade line, decided 2026-11-18. Master's regtest identity (magic b0fa5dac, base58 112/197/240, genesis 1580662895/2) was lost in upstream's 382b692a50 kernel split; restoring it would invalidate the regtest assumeutxo snapshots regenerated for the current genesis, and regtest is local-only, so the current identity is kept.",
       "p2p_port": 18432,
       "rpc_port": 18443,
       "bech32_hrp": "wvrt",
@@ -107,48 +174,106 @@
       "pow_target_timespan": 1209600,
       "pow_allow_min_difficulty_blocks": true,
       "pow_no_retargeting": true,
-      "genesis_reward_coins": 200,
-      "pending": {
-        "magic": {"master": "b0fa5dac", "current": "fabfb5da"},
-        "base58": {"master": {"pubkey": 112, "script": 197, "secret": 240}, "current": {"pubkey": 111, "script": 196, "secret": 239}},
-        "genesis": {
-          "master": {"time": 1580662895, "nonce": 2, "hash": "4068eeb97b5435fb3371de735b289d48a8edfa660c9c00197434de9da3f7097c"},
-          "current": {"time": 1296688602, "nonce": 4, "hash": "26aced0e5050a125ec5348ab71fb6948b0cc68256d8170f57e3395c6c1cdd4c1"}
-        }
+      "magic": "fabfb5da",
+      "base58": {
+        "pubkey": 111,
+        "script": 196,
+        "secret": 239
+      },
+      "genesis": {
+        "time": 1296688602,
+        "nonce": 4,
+        "bits": "207fffff",
+        "version": 1,
+        "reward_coins": 200,
+        "hash": "26aced0e5050a125ec5348ab71fb6948b0cc68256d8170f57e3395c6c1cdd4c1",
+        "merkle": "b8044cb70912edd89be0c1149740e02ec0f56aea172f2344db5b5ce4b8834cab"
       }
     },
-
     "testnet4": {
-      "class": "undecided",
-      "must_not": {"magic": "1c163f28", "bech32_hrp": "tb", "seed_substring": "bitcoin"}
+      "class": "whive_choice",
+      "source": "Dormant Whive-native testnet4, decided 2026-11-18: own magic, ports and HRP, no seeds, so it can never join Bitcoin's testnet4. Genesis mined 2026-11-18 with the vendored yespower and verified independently.",
+      "magic": "77687634",
+      "p2p_port": 48372,
+      "rpc_port": 41867,
+      "bech32_hrp": "tw4",
+      "base58": {
+        "pubkey": 135,
+        "script": 196,
+        "secret": 239
+      },
+      "genesis": {
+        "time": 1794960000,
+        "nonce": 4221,
+        "bits": "1f00ffff",
+        "version": 1,
+        "reward_coins": 200,
+        "hash": "000012b8e8a644780db5cd8df4fdda211b70fa3a08235a89b84a4e7fbe10db23",
+        "merkle": "b8044cb70912edd89be0c1149740e02ec0f56aea172f2344db5b5ce4b8834cab"
+      },
+      "pow_limit": "0000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "minimum_chain_work": "0",
+      "must_not": {
+        "magic": "1c163f28",
+        "bech32_hrp": "tb",
+        "seed_substring": "bitcoin"
+      }
     }
   },
-
   "economics": {
     "base_subsidy_coins": 200,
-    "halving_cutoff": {"master": 100, "current": 64, "status": "pending"}
+    "max_money_coins": {
+      "value": 100000000,
+      "why": "MAX_MONEY bounds every output and the sum of a transaction's outputs in CheckTransaction, so it is consensus. Master and the v29/v30 lines use 100M WHV; upstream's 21M would reject a transaction moving more than 21M WHV that deployed nodes accept."
+    },
+    "currency_unit": "WHIVE",
+    "halving_cutoff": {
+      "value": 64,
+      "status": "decided",
+      "master": 100,
+      "why": "Deliberate divergence from master, decided 2026-11-18. CAmount is int64_t, so nSubsidy >>= halvings is undefined for halvings >= 64. Master's >= 100 leaves halvings 64..99 undefined; on x86 and ARM the shift count wraps and would most likely mint 200 WHV again from height 13,440,000, about 84M extra WHV. 64 is upstream's bound and keeps the cap at 83,999,999.9769 WHV. The schedule is identical to master's until that height; the subsidy itself reaches 0 at halving 35 (height 7,350,000)."
+    }
   },
-
   "pow": {
     "algorithm": "yespower",
     "difficulty": "DarkGravityWave, retargets every block over a 12-block window",
-    "required_symbols": ["DarkGravityWaveCrane", "SerializeHashYespower"]
+    "required_symbols": [
+      "DarkGravityWaveCrane",
+      "SerializeHashYespower"
+    ]
   },
-
   "build": {
     "client_name": "Whive Core",
     "user_agent_name": "Whive",
     "bugreport_url": "https://github.com/whiveio/whive/issues",
     "conf_filename": "whive.conf",
     "pid_filename": "whived.pid",
-    "datadir": {"unix": ".whive", "macos": "Library/Application Support/Whive", "windows": "Whive"},
-    "binaries": ["whived", "whive-node", "whive-cli", "whive-tx", "whive-util", "whive-wallet", "whive-qt", "whive", "test_whive"],
+    "datadir": {
+      "unix": ".whive",
+      "macos": "Library/Application Support/Whive",
+      "windows": "Whive"
+    },
+    "binaries": [
+      "whived",
+      "whive-node",
+      "whive-cli",
+      "whive-tx",
+      "whive-util",
+      "whive-wallet",
+      "whive-qt",
+      "whive",
+      "test_whive"
+    ],
     "binaries_source": "origin/master src/Makefile.am and Makefile.test.include, plus whive for v30's multifunction binary"
   },
-
   "functional": {
     "coinbase_coins": 200,
     "conf_filename": "whive.conf",
-    "bech32_hrps": ["wv", "tw", "twv", "wvrt"]
+    "bech32_hrps": [
+      "wv",
+      "tw",
+      "twv",
+      "wvrt"
+    ]
   }
 }
