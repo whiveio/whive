@@ -317,6 +317,10 @@ public:
     using ReadRawBlockResult = util::Expected<std::vector<std::byte>, ReadRawError>;
 
     explicit BlockManager(const util::SignalInterrupt& interrupt, Options opts);
+    ~BlockManager();
+
+    /** Whive: whether this instance opened the yespower hash cache and so must close it. */
+    bool m_owns_hash_cache{false};
 
     const util::SignalInterrupt& m_interrupt;
     std::atomic<bool> m_importing{false};
