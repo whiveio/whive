@@ -13,6 +13,7 @@
 #include <uint256.h>
 #include <util/bitdeque.h>
 #include <util/hasher.h>
+#include <whive/pow.h>
 
 #include <deque>
 #include <vector>
@@ -246,6 +247,12 @@ private:
 
     /** Height of m_last_header_received */
     int64_t m_current_height{0};
+
+    /** Whive: the ancestors DarkGravityWave reads, seeded from m_chain_start
+     *  and carried forward, so difficulty is checked without the block index. */
+    DgwHeaderWindow m_dgw_seed;
+    DgwHeaderWindow m_dgw_window;
+    DgwHeaderWindow m_redownload_dgw_window;
 
     /** During phase 2 (REDOWNLOAD), we buffer redownloaded headers in memory
      *  until enough commitments have been verified; those are stored in

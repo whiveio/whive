@@ -30,6 +30,12 @@ HeadersSyncState::HeadersSyncState(NodeId id,
       m_last_header_received(m_chain_start.GetBlockHeader()),
       m_current_height(chain_start.nHeight)
 {
+    // Whive: seed the DarkGravityWave window from the fork point. This is the
+    // only block-index read; afterwards difficulty is checked against headers
+    // this object has already seen.
+    m_dgw_seed.Seed(chain_start);
+    m_dgw_window = m_dgw_seed;
+
     // Estimate the number of blocks that could possibly exist on the peer's
     // chain *right now* using 6 blocks/second (fastest blockrate given the MTP
     // rule) times the number of seconds from the last allowed block until
@@ -168,6 +174,7 @@ bool HeadersSyncState::ValidateAndStoreHeadersCommitments(std::span<const CBlock
         m_redownload_buffer_first_prev_hash = m_chain_start.GetBlockHash();
         m_redownload_buffer_last_hash = m_chain_start.GetBlockHash();
         m_redownload_chain_work = m_chain_start.nChainWork;
+        m_redownload_dgw_window = m_dgw_seed;
         m_download_state = State::REDOWNLOAD;
         LogDebug(BCLog::NET, "Initial headers sync transition with peer=%d: reached sufficient work at height=%i, redownloading from height=%i\n", m_id, m_current_height, m_redownload_buffer_last_height);
     }
@@ -186,8 +193,10 @@ bool HeadersSyncState::ValidateAndProcessSingleHeader(const CBlockHeader& curren
     // work chain if they compress the work into as few blocks as possible,
     // so don't let anyone give a chain that would violate the difficulty
     // adjustment maximum.
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                m_last_header_received.nBits, current.nBits)) {
+    // Whive retargets every block with DarkGravityWave, so check against the
+    // rolling window rather than the 2016-block rule.
+    if (!PermittedDifficultyTransitionDGW(m_consensus_params, m_dgw_window.Entries(),
+                m_current_height, current.nBits)) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (presync phase)\n", m_id, next_height);
         return false;
     }
@@ -208,6 +217,7 @@ bool HeadersSyncState::ValidateAndProcessSingleHeader(const CBlockHeader& curren
     m_current_chain_work += GetBlockProof(current);
     m_last_header_received = current;
     m_current_height = next_height;
+    m_dgw_window.Push(current);
 
     return true;
 }
@@ -226,22 +236,18 @@ bool HeadersSyncState::ValidateAndStoreRedownloadedHeader(const CBlockHeader& he
         return false;
     }
 
-    // Check that the difficulty adjustments are within our tolerance:
-    uint32_t previous_nBits{0};
-    if (!m_redownloaded_headers.empty()) {
-        previous_nBits = m_redownloaded_headers.back().nBits;
-    } else {
-        previous_nBits = m_chain_start.nBits;
-    }
-
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                previous_nBits, header.nBits)) {
+    // Check that the difficulty adjustments are within our tolerance. Whive:
+    // the same DarkGravityWave window check as presync, restarted from the
+    // fork point.
+    if (!PermittedDifficultyTransitionDGW(m_consensus_params, m_redownload_dgw_window.Entries(),
+                m_redownload_buffer_last_height, header.nBits)) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (redownload phase)\n", m_id, next_height);
         return false;
     }
 
     // Track work on the redownloaded chain
     m_redownload_chain_work += GetBlockProof(header);
+    m_redownload_dgw_window.Push(header);
 
     if (m_redownload_chain_work >= m_minimum_required_work) {
         m_process_all_remaining_headers = true;
