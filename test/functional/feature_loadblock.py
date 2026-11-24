@@ -17,6 +17,7 @@ import tempfile
 import urllib
 
 from test_framework.blocktools import COINBASE_MATURITY
+from test_framework import whive
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal
 
@@ -56,6 +57,7 @@ class LoadblockTest(BitcoinTestFramework):
             cfg.write(f"input={blocks_dir}\n")
             cfg.write(f"genesis={genesis_block}\n")
             cfg.write(f"hashlist={hash_list.name}\n")
+            cfg.write(f"yespower_lib={whive._find_yespower_lib()}\n")
 
         base_dir = self.config["environment"]["SRCDIR"]
         linearize_dir = Path(base_dir) / "contrib" / "linearize"

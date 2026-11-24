@@ -5,6 +5,7 @@
 """Base class for RPC testing."""
 
 import configparser
+from .whive import HASH_CACHE_DIR, export_yespower_lib
 from enum import Enum
 import argparse
 from datetime import datetime, timezone
@@ -217,6 +218,7 @@ class BitcoinTestFramework(metaclass=BitcoinTestMetaClass):
 
         self.config = configparser.ConfigParser()
         self.config.read_file(open(self.options.configfile))
+        export_yespower_lib(self.config["environment"]["BUILDDIR"])  # Whive: for Python-side block hashing
         self.binary_paths = get_binary_paths(self.config)
         if self.options.v1transport:
             self.options.v2transport=False
@@ -949,7 +951,7 @@ class BitcoinTestFramework(metaclass=BitcoinTestMetaClass):
 
             os.rmdir(cache_path('wallets'))  # Remove empty wallets dir
             for entry in os.listdir(cache_path()):
-                if entry not in ['chainstate', 'blocks', 'indexes']:  # Only indexes, chainstate and blocks folders
+                if entry not in ['chainstate', 'blocks', 'indexes', HASH_CACHE_DIR]:  # Only indexes, chainstate, blocks and Whive's hash cache
                     os.remove(cache_path(entry))
 
         for i in range(self.num_nodes):

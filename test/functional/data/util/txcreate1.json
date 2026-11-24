@@ -41,9 +41,9 @@
             "n": 0,
             "scriptPubKey": {
                 "asm": "OP_DUP OP_HASH160 1fc11f39be1729bf973a7ab6a615ca4729d64574 OP_EQUALVERIFY OP_CHECKSIG",
-                "desc": "addr(13tuJJDR2RgArmgfv6JScSdreahzgc4T6o)#ztmwxg4c",
+                "desc": "addr(WRZwBDySrbW8ZQrzhici1bWHbQWrc2n7vg)#y3dnpn4c",
                 "hex": "76a9141fc11f39be1729bf973a7ab6a615ca4729d6457488ac",
-                "address": "13tuJJDR2RgArmgfv6JScSdreahzgc4T6o",
+                "address": "WRZwBDySrbW8ZQrzhici1bWHbQWrc2n7vg",
                 "type": "pubkeyhash"
             }
         },
@@ -52,9 +52,9 @@
             "n": 1,
             "scriptPubKey": {
                 "asm": "OP_DUP OP_HASH160 f2d4db28cad6502226ee484ae24505c2885cb12d OP_EQUALVERIFY OP_CHECKSIG",
-                "desc": "addr(1P8yWvZW8jVihP1bzHeqfE4aoXNX8AVa46)#vdmdu766",
+                "desc": "addr(Wkp1PrKXxuKgQ2Bvmuy74Nw1kMBP2up6rT)#faaukfvw",
                 "hex": "76a914f2d4db28cad6502226ee484ae24505c2885cb12d88ac",
-                "address": "1P8yWvZW8jVihP1bzHeqfE4aoXNX8AVa46",
+                "address": "Wkp1PrKXxuKgQ2Bvmuy74Nw1kMBP2up6rT",
                 "type": "pubkeyhash"
             }
         }
