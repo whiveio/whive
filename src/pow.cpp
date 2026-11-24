@@ -10,9 +10,11 @@
 #include <primitives/block.h>
 #include <uint256.h>
 #include <util/check.h>
+#include <whive/pow.h>
 
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)
 {
+    return WhiveGetNextWorkRequired(pindexLast, pblock, params); // Whive: DarkGravityWave
     assert(pindexLast != nullptr);
     unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
 

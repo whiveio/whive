@@ -13,6 +13,7 @@ add_library(bitcoinkernel
   chain.cpp
   checks.cpp
   chainparams.cpp
+  ../whive/chainparams.cpp
   coinstats.cpp
   context.cpp
   cs_main.cpp
@@ -32,6 +33,7 @@ add_library(bitcoinkernel
   ../hash.cpp
   ../logging.cpp
   ../node/blockstorage.cpp
+  ../whive/hashdb.cpp
   ../node/chainstate.cpp
   ../node/utxo_snapshot.cpp
   ../policy/ephemeral_policy.cpp
@@ -42,7 +44,9 @@ add_library(bitcoinkernel
   ../policy/settings.cpp
   ../policy/truc_policy.cpp
   ../pow.cpp
+  ../whive/pow.cpp
   ../primitives/block.cpp
+  ../whive/pow_hash.cpp
   ../primitives/transaction.cpp
   ../pubkey.cpp
   ../random.cpp

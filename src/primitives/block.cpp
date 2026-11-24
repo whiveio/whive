@@ -7,6 +7,7 @@
 
 #include <hash.h>
 #include <tinyformat.h>
+#include <whive/pow_hash.h>
 
 #include <memory>
 #include <span>
@@ -14,7 +15,7 @@
 
 uint256 CBlockHeader::GetHash() const
 {
-    return (HashWriter{} << *this).GetHash();
+    return WhiveBlockHash(*this);
 }
 
 std::string CBlock::ToString() const

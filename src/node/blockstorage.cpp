@@ -40,6 +40,8 @@
 #include <util/time.h>
 #include <util/translation.h>
 #include <validation.h>
+#include <whive/hashdb.h>
+#include <whive/pow_hash.h>
 
 #include <cerrno>
 #include <compare>
@@ -131,7 +133,9 @@ bool BlockTreeDB::LoadBlockIndexGuts(const Consensus::Params& consensusParams, s
             CDiskBlockIndex diskindex;
             if (pcursor->GetValue(diskindex)) {
                 // Construct block index object
-                CBlockIndex* pindexNew = insertBlockIndex(diskindex.ConstructBlockHash());
+                // Whive: use the hash from the database key rather than
+                // recomputing a yespower hash for every block at startup.
+                CBlockIndex* pindexNew = insertBlockIndex(key.second);
                 pindexNew->pprev          = insertBlockIndex(diskindex.hashPrev);
                 pindexNew->nHeight        = diskindex.nHeight;
                 pindexNew->nFile          = diskindex.nFile;
@@ -1223,6 +1227,22 @@ static auto InitBlocksdirXorKey(const BlockManager::Options& opts)
     return Obfuscation{obfuscation};
 }
 
+/** Read a header's yespower hash from the cache, computing and storing it on a
+ *  miss. Installed as g_block_hash_cache_hook while the cache is open. */
+static uint256 CachedBlockHashFromDB(const CBlockHeader& header)
+{
+    // phashdb can be absent if teardown races a late caller.
+    CHashDB* const db{phashdb.get()};
+    if (db == nullptr) return SerializeHashYespower(header);
+
+    uint256 hash;
+    if (!db->Read(header, hash)) {
+        hash = SerializeHashYespower(header);
+        db->Write(header, hash);
+    }
+    return hash;
+}
+
 BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
     : m_prune_mode{opts.prune_target > 0},
       m_obfuscation{InitBlocksdirXorKey(opts)},
@@ -1233,6 +1253,26 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
 {
     m_block_tree_db = std::make_unique<BlockTreeDB>(m_opts.block_tree_db_params);
 
+    // Whive: open the yespower hash cache beside the block tree database, in
+    // <datadir>/hashes where earlier releases kept it, reusing its params so the
+    // cache size, the in-memory flag used by tests and the -reindex wipe carry
+    // over. Only the instance that opens the cache owns it: tests and the GUI
+    // reindex retry can have a second BlockManager alive.
+    if (phashdb == nullptr) {
+        DBParams hash_db_params{m_opts.block_tree_db_params};
+        hash_db_params.path = m_opts.block_tree_db_params.path.parent_path().parent_path() / "hashes";
+        try {
+            phashdb = std::make_unique<CHashDB>(std::move(hash_db_params));
+        } catch (const std::exception& e) {
+            LogWarning("Could not open the yespower hash cache (%s); hashing uncached\n", e.what());
+            phashdb.reset();
+        }
+        if (phashdb != nullptr) {
+            m_owns_hash_cache = true;
+            g_block_hash_cache_hook.store(&CachedBlockHashFromDB, std::memory_order_release);
+        }
+    }
+
     if (m_opts.block_tree_db_params.wipe_data) {
         m_block_tree_db->WriteReindexing(true);
         m_blockfiles_indexed = false;
@@ -1241,6 +1281,16 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
             CleanupBlockRevFiles();
         }
     }
+}
+
+BlockManager::~BlockManager()
+{
+    if (!m_owns_hash_cache) return;
+    // The hook must stop being reachable before the database it reads is
+    // destroyed.
+    g_block_hash_cache_hook.store(nullptr, std::memory_order_release);
+    phashdb.reset();
+    m_owns_hash_cache = false;
 }
 
 class ImportingNow

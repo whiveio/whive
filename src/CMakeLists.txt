@@ -70,6 +70,7 @@ add_library(bitcoin_consensus STATIC EXCLUDE_FROM_ALL
   script/script.cpp
   script/script_error.cpp
   uint256.cpp
+  whive/pow_hash.cpp
 )
 target_link_libraries(bitcoin_consensus
   PRIVATE
@@ -111,6 +112,7 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   external_signer.cpp
   init/common.cpp
   kernel/chainparams.cpp
+  whive/chainparams.cpp
   key.cpp
   key_io.cpp
   merkleblock.cpp
@@ -123,6 +125,7 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   policy/feerate.cpp
   policy/policy.cpp
   pow.cpp
+  whive/pow.cpp
   protocol.cpp
   psbt.cpp
   rpc/rawtransaction_util.cpp
@@ -183,6 +186,7 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   blockfilter.cpp
   consensus/tx_verify.cpp
   dbwrapper.cpp
+  whive/hashdb.cpp
   deploymentstatus.cpp
   flatfile.cpp
   headerssync.cpp

@@ -20,6 +20,7 @@
 #include <util/chaintype.h>
 #include <util/log.h>
 #include <util/strencodings.h>
+#include <whive/chainparams.h>
 
 #include <algorithm>
 #include <array>
@@ -689,27 +690,27 @@ public:
 
 std::unique_ptr<const CChainParams> CChainParams::SigNet(const SigNetOptions& options)
 {
-    return std::make_unique<const SigNetParams>(options);
+    return whive::SigNetParams(options); // Whive
 }
 
 std::unique_ptr<const CChainParams> CChainParams::RegTest(const RegTestOptions& options)
 {
-    return std::make_unique<const CRegTestParams>(options);
+    return whive::RegTestParams(options); // Whive
 }
 
 std::unique_ptr<const CChainParams> CChainParams::Main()
 {
-    return std::make_unique<const CMainParams>();
+    return whive::MainParams(); // Whive
 }
 
 std::unique_ptr<const CChainParams> CChainParams::TestNet()
 {
-    return std::make_unique<const CTestNetParams>();
+    return whive::TestNetParams(); // Whive
 }
 
 std::unique_ptr<const CChainParams> CChainParams::TestNet4()
 {
-    return std::make_unique<const CTestNet4Params>();
+    return whive::TestNet4Params(); // Whive
 }
 
 std::vector<int> CChainParams::GetAvailableSnapshotHeights() const
