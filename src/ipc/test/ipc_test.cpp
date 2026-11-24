@@ -8,6 +8,7 @@
 #include <ipc/protocol.h>
 #include <logging.h>
 #include <mp/proxy-types.h>
+#include <node/types.h>
 #include <ipc/capnp/mining.capnp.h>
 #include <ipc/test/ipc_test.capnp.h>
 #include <ipc/test/ipc_test.capnp.proxy.h>
@@ -24,7 +25,10 @@
 
 #include <boost/test/unit_test.hpp>
 
-static_assert(ipc::capnp::messages::MAX_MONEY == MAX_MONEY);
+// Whive: the schema keeps Bitcoin's MAX_MONEY. Cap'n Proto encodes a field
+// XORed with its default, so a different default would garble fee_threshold
+// from clients built against Bitcoin Core's schema.
+static_assert(ipc::capnp::messages::MAX_MONEY == node::BlockWaitOptions::FEE_CHECK_DISABLED);
 static_assert(ipc::capnp::messages::MAX_DOUBLE == std::numeric_limits<double>::max());
 static_assert(ipc::capnp::messages::DEFAULT_BLOCK_RESERVED_WEIGHT == DEFAULT_BLOCK_RESERVED_WEIGHT);
 static_assert(ipc::capnp::messages::DEFAULT_COINBASE_OUTPUT_MAX_ADDITIONAL_SIGOPS == DEFAULT_COINBASE_OUTPUT_MAX_ADDITIONAL_SIGOPS);

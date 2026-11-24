@@ -98,6 +98,12 @@ struct BlockWaitOptions {
      * checks and only returning new templates when the chain tip changes.
      */
     CAmount fee_threshold{MAX_MONEY};
+
+    /** Whive: any fee_threshold at or above this skips the fee check. It is
+     *  Bitcoin's MAX_MONEY, which the IPC schema keeps as fee_threshold's
+     *  default so clients built against Bitcoin Core's schema (sv2-tp) stay
+     *  wire-compatible; Whive's MAX_MONEY is larger. */
+    static constexpr CAmount FEE_CHECK_DISABLED{21'000'000 * COIN};
 };
 
 struct BlockCheckOptions {
