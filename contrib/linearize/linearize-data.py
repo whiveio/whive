@@ -12,7 +12,7 @@ import re
 import os
 import os.path
 import sys
-import hashlib
+import ctypes
 import datetime
 import time
 import glob
@@ -20,9 +20,22 @@ from collections import namedtuple
 
 settings = {}
 
+# Whive: a block's hash is the yespower hash of its header, computed by
+# libwhive_yespower (built with the node, in <builddir>/lib). Set yespower_lib
+# in the config file or WHIVE_YESPOWER_LIB in the environment to its path.
+_yespower = None
+
+def load_yespower(path):
+    global _yespower
+    _yespower = ctypes.CDLL(path)
+    _yespower.yespower_hash.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    _yespower.yespower_hash.restype = ctypes.c_int
+
 def calc_hash_str(blk_hdr):
-    blk_hdr_hash = hashlib.sha256(hashlib.sha256(blk_hdr).digest()).digest()
-    return blk_hdr_hash[::-1].hex()
+    out = ctypes.create_string_buffer(32)
+    if _yespower.yespower_hash(blk_hdr, out) != 0:
+        raise RuntimeError("yespower hashing failed")
+    return out.raw[::-1].hex()
 
 def get_blk_dt(blk_hdr):
     members = struct.unpack("<I", blk_hdr[68:68+4])
@@ -287,9 +300,14 @@ if __name__ == '__main__':
     settings['rev_hash_bytes'] = settings['rev_hash_bytes'].lower()
 
     if 'netmagic' not in settings:
-        settings['netmagic'] = 'f9beb4d9'
+        settings['netmagic'] = '494e444f'
     if 'genesis' not in settings:
-        settings['genesis'] = '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f'
+        settings['genesis'] = '00006142c9cae8009a078004c219fdb5d4a9116d8508e348d430c1be24e3d68a'
+    yespower_lib = settings.get('yespower_lib', os.environ.get('WHIVE_YESPOWER_LIB'))
+    if not yespower_lib:
+        print("Set yespower_lib (or WHIVE_YESPOWER_LIB) to the path of libwhive_yespower", file=sys.stderr)
+        sys.exit(1)
+    load_yespower(yespower_lib)
     if 'input' not in settings:
         settings['input'] = 'input'
     if 'hashlist' not in settings:
