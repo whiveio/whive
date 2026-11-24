@@ -26,12 +26,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Whive's own class first; upstream's name is the fallback for revisions from
+# before the chain parameters moved to src/whive/chainparams.cpp.
 CHAIN_CLASSES = {
-    "main": "CMainParams",
-    "test": "CTestNetParams",
-    "testnet4": "CTestNet4Params",
-    "signet": "SigNetParams",
-    "regtest": "CRegTestParams",
+    "main": ("WhiveMainParams", "CMainParams"),
+    "test": ("WhiveTestNetParams", "CTestNetParams"),
+    "testnet4": ("WhiveTestNet4Params", "CTestNet4Params"),
+    "signet": ("WhiveSigNetParams", "SigNetParams"),
+    "regtest": ("WhiveRegTestParams", "CRegTestParams"),
 }
 RPC_DIRS = {"": "main", "testnet3": "test", "testnet4": "testnet4", "signet": "signet", "regtest": "regtest"}
 
@@ -49,7 +51,10 @@ class Tree:
 
     def files(self):
         if self._files is None:
-            args = ["ls-tree", "-r", "--name-only", self.rev] if self.rev else ["ls-files"]
+            # Working tree: tracked plus untracked-but-not-ignored, so files
+            # not yet added are checked too.
+            args = (["ls-tree", "-r", "--name-only", self.rev] if self.rev
+                    else ["ls-files", "--cached", "--others", "--exclude-standard"])
             self._files = self._git(*args).stdout.splitlines()
         return self._files
 
@@ -62,7 +67,9 @@ class Tree:
 
     def grep(self, pattern, pathspec, word=False):
         # git grep's ERE has no \b; callers wanting word boundaries pass word=True.
-        args = ["grep", "-n", "-E", *(["-w"] if word else []), pattern]
+        # Options must precede the pattern; git grep reads anything after it
+        # as a revision or path.
+        args = ["grep", "-n", "-E", *(["-w"] if word else []), *([] if self.rev else ["--untracked"]), pattern]
         if self.rev:
             args.append(self.rev)
         args += ["--", *pathspec]
@@ -100,18 +107,19 @@ def class_body(text, name):
 
 def find_chain_bodies(tree):
     """Locate each chain class wherever it is defined under src/."""
-    bodies = {}
+    found = {}
     for path in tree.files():
         if not path.startswith("src/") or not path.endswith(".cpp"):
             continue
         text = tree.read(path) or ""
         if "Params : public CChainParams" not in text:
             continue
-        for chain, cls in CHAIN_CLASSES.items():
-            body = class_body(text, cls)
-            if body is not None and chain not in bodies:
-                bodies[chain] = (path, body)
-    return bodies
+        for chain, names in CHAIN_CLASSES.items():
+            for rank, cls in enumerate(names):
+                body = class_body(text, cls)
+                if body is not None and (chain not in found or rank < found[chain][0]):
+                    found[chain] = (rank, path, cls, body)
+    return {chain: (path, cls, body) for chain, (_, path, cls, body) in found.items()}
 
 
 def strip_comments(text):
@@ -143,9 +151,9 @@ def assigned(body, lhs):
     return m.group(1).strip() if m else None
 
 
-def check_chain(rep, chain, spec, path, raw):
+def check_chain(rep, chain, spec, path, cls, raw):
     body = strip_comments(raw)
-    where = f"{path} {CHAIN_CLASSES[chain]}"
+    where = f"{path} {cls}"
     k = f"chains.{chain}"
 
     if "magic" in spec:
@@ -275,8 +283,26 @@ def check_subsidy(rep, tree, golden):
                   f"{path} via {name}" if name else path)
     cut = re.search(r"halvings\s*>=\s*(\d+)", body)
     hc = golden["economics"]["halving_cutoff"]
-    if cut and hc.get("status") == "pending":
+    if hc.get("status") == "decided":
+        rep.check("economics.halving_cutoff", hc["value"], int(cut.group(1)) if cut else None, path)
+    elif cut:
         rep.warn("economics.halving_cutoff", f"tree has >= {cut.group(1)}; master {hc['master']}, pending decision")
+
+
+def check_money(rep, tree, golden):
+    e = golden["economics"]
+    for path in ("src/consensus/amount.h", "src/amount.h"):
+        text = tree.read(path)
+        if text is None:
+            continue
+        m = re.search(r"MAX_MONEY\s*=\s*(\d+)\s*\*\s*COIN", strip_comments(text))
+        rep.check("economics.max_money_coins", e["max_money_coins"]["value"], int(m.group(1)) if m else None, path)
+        break
+    else:
+        rep.fail("economics.max_money_coins", "MAX_MONEY definition not found")
+    path = "src/policy/feerate.h"
+    m = re.search(r'CURRENCY_UNIT\s*=\s*"([^"]*)"', tree.read(path) or "")
+    rep.check("economics.currency_unit", e["currency_unit"], m.group(1) if m else None, path)
 
 
 def check_build(rep, tree, b):
@@ -309,6 +335,13 @@ def check_build(rep, tree, b):
             text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
             produced.update(re.findall(r"add_executable\(\s*([\w.-]+)", text))
             produced.update(re.findall(r"OUTPUT_NAME\s+\"?([\w.-]+)", text))
+            # cmake/whive.cmake renames targets from a (target, name) list.
+            m = re.search(r"set\(WHIVE_OUTPUT_NAMES\s+(.*?)\)", text, re.S)
+            if m:
+                produced.update(m.group(1).split()[1::2])
+    if "set(WHIVE_OUTPUT_NAMES" in (tree.read("cmake/whive.cmake") or "") and \
+            "include(cmake/whive.cmake)" not in root_cmake:
+        rep.fail("build.binaries", "cmake/whive.cmake exists but the root CMakeLists.txt does not include it")
     for name in b["binaries"]:
         if name not in produced:
             rep.fail("build.binaries", f"nothing builds {name!r} (no add_executable or OUTPUT_NAME)")
@@ -362,11 +395,12 @@ def main():
         if chain not in bodies:
             if chain == "testnet4" and spec.get("class") == "undecided":
                 continue  # removing testnet4 entirely is one of the allowed outcomes
-            rep.fail(f"chains.{chain}", f"class {CHAIN_CLASSES[chain]} not found under src/")
+            rep.fail(f"chains.{chain}", f"none of {CHAIN_CLASSES[chain]} found under src/")
             continue
         check_chain(rep, chain, spec, *bodies[chain])
     check_rpc_ports(rep, tree, golden["chains"])
     check_subsidy(rep, tree, golden)
+    check_money(rep, tree, golden)
     check_build(rep, tree, golden["build"])
     check_symbols(rep, tree, golden["pow"]["required_symbols"])
     check_functional(rep, tree, golden["functional"])
