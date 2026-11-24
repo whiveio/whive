@@ -6,6 +6,7 @@
 #include <bench/data/block413567.raw.h>
 #include <flatfile.h>
 #include <node/blockstorage.h>
+#include <pow.h>
 #include <primitives/block.h>
 #include <primitives/transaction.h>
 #include <serialize.h>
@@ -39,9 +40,14 @@ static void WriteBlockBench(benchmark::Bench& bench)
 
 static void ReadBlockBench(benchmark::Bench& bench)
 {
-    const auto testing_setup{MakeNoLogFileContext<const TestingSetup>(ChainType::MAIN)};
+    // Whive: ReadBlock checks proof of work, and block 413567 carries Bitcoin's
+    // SHA-256d one. Re-solve it with yespower at regtest's minimum difficulty;
+    // only the header changes, so the bytes read and written are the same.
+    const auto testing_setup{MakeNoLogFileContext<const TestingSetup>(ChainType::REGTEST)};
     auto& blockman{testing_setup->m_node.chainman->m_blockman};
-    const auto& test_block{CreateTestBlock()};
+    CBlock test_block{CreateTestBlock()};
+    test_block.nBits = 0x207fffff;
+    while (!CheckProofOfWork(test_block.GetHash(), test_block.nBits, testing_setup->m_node.chainman->GetConsensus())) ++test_block.nNonce;
     const auto& expected_hash{test_block.GetHash()};
     const auto& pos{blockman.WriteBlock(test_block, 413'567)};
     bench.run([&] {

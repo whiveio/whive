@@ -664,34 +664,34 @@ BOOST_AUTO_TEST_CASE(btck_context_tests)
 BOOST_AUTO_TEST_CASE(btck_block_header_tests)
 {
     // Block header format: version(4) + prev_hash(32) + merkle_root(32) + timestamp(4) + bits(4) + nonce(4) = 80 bytes
-    BlockHeader header_0{hex_string_to_byte_vec("00e07a26beaaeee2e71d7eb19279545edbaf15de0999983626ec00000000000000000000579cf78b65229bfb93f4a11463af2eaa5ad91780f27f5d147a423bea5f7e4cdf2a47e268b4dd01173a9662ee")};
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header_0.Hash().ToBytes()), "00000000000000000000325c7e14a4ee3b4fcb2343089a839287308a0ddbee4f");
-    BlockHeader header_1{hex_string_to_byte_vec("00c00020e7cb7b4de21d26d55bd384017b8bb9333ac3b2b55bed00000000000000000000d91b4484f801b99f03d36b9d26cfa83420b67f81da12d7e6c1e7f364e743c5ba9946e268b4dd011799c8533d")};
+    BlockHeader header_0{hex_string_to_byte_vec("0000002040bc2e5050bb99e24b32a4c5375d875e1dacb4e1c0becc495285c9a53b00000047f8d2ffb050f8ac7defdecf38590074d2351ba982141f788ff874f05e2b1743381eff6ad683051e55555e93")};
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header_0.Hash().ToBytes()), "000002301c734428e59b8e8d8c786a6a5822431055341020c96f91f8845c0840");
+    BlockHeader header_1{hex_string_to_byte_vec("0000002040085c84f8916fc920103455104322586a6a788c8d8e9be52844731c3002000055975d900bfe2a29fd37d543270b87abdac80995b00d547c14191a5ada1642f9df29ff6ad045061e5d010080")};
     CheckHandle(header_0, header_1);
 
     // Test error handling for invalid data
     BOOST_CHECK_THROW(BlockHeader{hex_string_to_byte_vec("00")}, std::runtime_error);
     BOOST_CHECK_THROW(BlockHeader{hex_string_to_byte_vec("")}, std::runtime_error);
 
-    // Test all header field accessors using mainnet block 1
-    auto mainnet_block_1_header = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299");
+    // Test all header field accessors using mainnet block 1 (Whive: Whive's mainnet block 1)
+    auto mainnet_block_1_header = hex_string_to_byte_vec("000000208ad6e324bec130d448e308856d11a9d4b5fd19c20480079a00e8cac942610000afddc304456df0dc4009d8909ac51e5ccc6f15696ba1ae3f057170141b8a31cc3e23375effff001fbd4c0000");
     BlockHeader header{mainnet_block_1_header};
-    BOOST_CHECK_EQUAL(header.Version(), 1);
-    BOOST_CHECK_EQUAL(header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(header.Nonce(), 2573394689);
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header.Hash().ToBytes()), "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048");
+    BOOST_CHECK_EQUAL(header.Version(), 0x20000000);
+    BOOST_CHECK_EQUAL(header.Timestamp(), 1580671806);
+    BOOST_CHECK_EQUAL(header.Bits(), 0x1f00ffff);
+    BOOST_CHECK_EQUAL(header.Nonce(), 19645);
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header.Hash().ToBytes()), "0000a7c8f88ede5accf7047b70f4804cd89acb7b3eb6bcc527b854f7322b70c5");
     auto prev_hash = header.PrevHash();
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(prev_hash.ToBytes()), "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f");
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(prev_hash.ToBytes()), "00006142c9cae8009a078004c219fdb5d4a9116d8508e348d430c1be24e3d68a");
 
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    auto raw_block = hex_string_to_byte_vec("000000208ad6e324bec130d448e308856d11a9d4b5fd19c20480079a00e8cac942610000afddc304456df0dc4009d8909ac51e5ccc6f15696ba1ae3f057170141b8a31cc3e23375effff001fbd4c00000101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff03510101ffffffff0200c817a8040000002321024c582d80c49a3586537e5679da70e584c4321773b5113c24e0ff40e5a18808b0ac0000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf900000000");
     Block block{raw_block};
     BlockHeader block_header{block.GetHeader()};
-    BOOST_CHECK_EQUAL(block_header.Version(), 1);
-    BOOST_CHECK_EQUAL(block_header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(block_header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(block_header.Nonce(), 2573394689);
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(block_header.Hash().ToBytes()), "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048");
+    BOOST_CHECK_EQUAL(block_header.Version(), 0x20000000);
+    BOOST_CHECK_EQUAL(block_header.Timestamp(), 1580671806);
+    BOOST_CHECK_EQUAL(block_header.Bits(), 0x1f00ffff);
+    BOOST_CHECK_EQUAL(block_header.Nonce(), 19645);
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(block_header.Hash().ToBytes()), "0000a7c8f88ede5accf7047b70f4804cd89acb7b3eb6bcc527b854f7322b70c5");
 }
 
 BOOST_AUTO_TEST_CASE(btck_block)
@@ -857,16 +857,16 @@ void chainman_mainnet_validation_test(TestDirectory& test_directory)
         test_directory, /*reindex=*/false, /*wipe_chainstate=*/false,
         /*block_tree_db_in_memory=*/false, /*chainstate_db_in_memory=*/false, context)};
 
-    // mainnet block 1
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    // mainnet block 1 (Whive: Whive's mainnet block 1)
+    auto raw_block = hex_string_to_byte_vec("000000208ad6e324bec130d448e308856d11a9d4b5fd19c20480079a00e8cac942610000afddc304456df0dc4009d8909ac51e5ccc6f15696ba1ae3f057170141b8a31cc3e23375effff001fbd4c00000101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff03510101ffffffff0200c817a8040000002321024c582d80c49a3586537e5679da70e584c4321773b5113c24e0ff40e5a18808b0ac0000000000000000266a24aa21a9ede2f61c3f71d1defd3fa999dfa36953755c690689799962b48bebd836974e8cf900000000");
     Block block{raw_block};
     BlockHeader header{block.GetHeader()};
     TransactionView tx{block.GetTransaction(block.CountTransactions() - 1)};
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(tx.Txid().ToBytes()), "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098");
-    BOOST_CHECK_EQUAL(header.Version(), 1);
-    BOOST_CHECK_EQUAL(header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(header.Nonce(), 2573394689);
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(tx.Txid().ToBytes()), "cc318a1b147071053faea16b69156fcc5c1ec59a90d80940dcf06d4504c3ddaf");
+    BOOST_CHECK_EQUAL(header.Version(), 0x20000000);
+    BOOST_CHECK_EQUAL(header.Timestamp(), 1580671806);
+    BOOST_CHECK_EQUAL(header.Bits(), 0x1f00ffff);
+    BOOST_CHECK_EQUAL(header.Nonce(), 19645);
     BOOST_CHECK_EQUAL(tx.CountInputs(), 1);
     Transaction tx2 = tx;
     BOOST_CHECK_EQUAL(tx2.CountInputs(), 1);
@@ -876,7 +876,7 @@ void chainman_mainnet_validation_test(TestDirectory& test_directory)
     auto output_counts = *(block.Transactions() | std::views::transform([](const auto& tx) {
                                return tx.CountOutputs();
                            })).begin();
-    BOOST_CHECK_EQUAL(output_counts, 1);
+    BOOST_CHECK_EQUAL(output_counts, 2); // Whive: coinbase plus witness commitment
 
     validation_interface->m_expected_valid_block.emplace(raw_block);
     auto ser_block{block.ToBytes()};

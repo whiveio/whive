@@ -55,7 +55,9 @@ static void DeserializeAndCheckBlockTest(benchmark::Bench& bench)
         assert(rewound);
 
         BlockValidationState validationState;
-        bool checked = CheckBlock(block, validationState, chainParams->GetConsensus());
+        // Whive: block 413567 is a Bitcoin block (SHA-256d proof of work), so skip
+        // the yespower PoW check; the transaction and merkle checks still run.
+        bool checked = CheckBlock(block, validationState, chainParams->GetConsensus(), /*fCheckPOW=*/false);
         assert(checked);
     });
 }
