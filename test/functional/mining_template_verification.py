@@ -203,7 +203,7 @@ class MiningTemplateVerificationTest(BitcoinTestFramework):
         block_2_hash = node.getblockhash(block_0_height + 2)
 
         bad_tx = copy.deepcopy(tx)
-        bad_tx["tx"].vout[0].nValue = 10000000000
+        bad_tx["tx"].vout[0].nValue = 40000000000  # Whive: exceed the 200-coin input
         bad_tx_hex = bad_tx["tx"].serialize().hex()
         assert_equal(
             node.testmempoolaccept([bad_tx_hex])[0]["reject-reason"],

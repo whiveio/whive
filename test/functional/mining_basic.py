@@ -512,7 +512,12 @@ class MiningTest(BitcoinTestFramework):
         self.test_fees_and_sigops()
         self.test_blockmintxfee_parameter()
         self.test_block_max_weight()
-        self.test_timewarp()
+        # Whive: BIP94 guards the last block of Bitcoin's retarget period. Whive
+        # retargets every block with DarkGravityWave and disables BIP94 on all
+        # chains, and its regtest retarget period is 40,320 blocks (two weeks
+        # at 30-second spacing), so test_timewarp is not run.
+        # It also started node0 again, which test_block_max_weight leaves stopped.
+        self.start_node(0)
         self.test_pruning()
         self.test_height_in_locktime()
 

@@ -14,7 +14,7 @@ order to maximally raise the difficulty. Verify this using the getmininginfo RPC
 
 """
 
-from test_framework.test_framework import BitcoinTestFramework
+from test_framework.test_framework import BitcoinTestFramework, SkipTest
 from test_framework.util import (
     assert_equal,
 )
@@ -45,6 +45,14 @@ class MiningMainnetTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.setup_clean_chain = True
         self.chain = "" # main
+
+    def skip_test_if_missing_module(self):
+        # Whive: this replays 2016 pre-mined blocks (data/mainnet_alt.json) to
+        # exercise Bitcoin's 2016-block retarget. Whive retargets every block
+        # with DarkGravityWave (covered by whive_pow_tests), and Whive versions
+        # of the blocks would each need about 65,000 yespower hashes at mainnet
+        # powLimit.
+        raise SkipTest("Bitcoin's 2016-block retarget; Whive uses DarkGravityWave")
 
     def add_options(self, parser):
         parser.add_argument(

@@ -23,6 +23,7 @@ from test_framework.messages import (
     hash256,
     tx_from_hex,
 )
+from test_framework.whive import yespower_hash
 from test_framework.util import (
     assert_equal,
     assert_raises_rpc_error,
@@ -221,7 +222,7 @@ class ZMQTest (BitcoinTestFramework):
             assert block.is_valid()
             assert_equal(block.vtx[0].txid_hex, tx.txid_hex)
             assert_equal(len(block.vtx), 1)
-            assert_equal(genhashes[x], hash256_reversed(hex[:80]).hex())
+            assert_equal(genhashes[x], yespower_hash(hex[:80])[::-1].hex())  # Whive: block hash is yespower
 
             # Should receive the generated block hash.
             hash = hashblock.receive().hex()
