@@ -40,6 +40,15 @@ using node::BlockAssembler;
 
 namespace miner_tests {
 struct MinerTestingSetup : public TestingSetup {
+    // Whive: regtest, so yespower blocks can be solved in the test (mainnet's
+    // target needs about 65,000 yespower hashes per block), with mainnet's
+    // activation heights so the test sees the rules it was written for. BIP34
+    // stays above the test chain as on Bitcoin's mainnet: the test lowers the
+    // tip's nHeight, which breaks the BIP30 GetAncestor walk below it.
+    MinerTestingSetup()
+        : TestingSetup{ChainType::REGTEST, {.extra_args = {"-testactivationheight=bip34@100000", "-testactivationheight=dersig@1",
+                                                           "-testactivationheight=cltv@1", "-testactivationheight=csv@6048",
+                                                           "-testactivationheight=segwit@6048"}}} {}
     void TestPackageSelection(const CScript& scriptPubKey, const std::vector<CTransactionRef>& txFirst) EXCLUSIVE_LOCKS_REQUIRED(::cs_main);
     void TestBasicMining(const CScript& scriptPubKey, const std::vector<CTransactionRef>& txFirst, int baseheight) EXCLUSIVE_LOCKS_REQUIRED(::cs_main);
     void TestPrioritisedMining(const CScript& scriptPubKey, const std::vector<CTransactionRef>& txFirst) EXCLUSIVE_LOCKS_REQUIRED(::cs_main);
@@ -129,7 +138,11 @@ void MinerTestingSetup::TestPackageSelection(const CScript& scriptPubKey, const 
     BOOST_REQUIRE_EQUAL(block.vtx.size(), 1U);
 
     // waitNext() on an empty mempool should return nullptr because there is no better template
+    // Whive: regtest allows min-difficulty blocks, so waitNext() would return a
+    // new template because the test chain's tip is old; hold the clock at the tip.
+    SetMockTime(m_node.chainman->ActiveChain().Tip()->GetBlockTime());
     auto should_be_nullptr = block_template->waitNext({.timeout = MillisecondsDouble{0}, .fee_threshold = 1});
+    SetMockTime(0);
     BOOST_REQUIRE(should_be_nullptr == nullptr);
 
     // Unless fee_threshold is 0
@@ -207,7 +220,11 @@ void MinerTestingSetup::TestPackageSelection(const CScript& scriptPubKey, const 
     TryAddToMempool(tx_mempool, entry.Fee(feeToUse).FromTx(tx));
 
     // waitNext() should return nullptr because there is no better template
+    // Whive: regtest allows min-difficulty blocks, so waitNext() would return a
+    // new template because the test chain's tip is old; hold the clock at the tip.
+    SetMockTime(m_node.chainman->ActiveChain().Tip()->GetBlockTime());
     should_be_nullptr = block_template->waitNext({.timeout = MillisecondsDouble{0}, .fee_threshold = 1});
+    SetMockTime(0);
     BOOST_REQUIRE(should_be_nullptr == nullptr);
 
     block = block_template->getBlock();
@@ -828,6 +845,8 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
                 txFirst.push_back(block.vtx[0]);
             block.hashMerkleRoot = BlockMerkleRoot(block);
             block.nNonce = bi.nonce;
+            // Whive: the table's nonces solve SHA-256d; search on from them for yespower.
+            while (!CheckProofOfWork(block.GetHash(), block.nBits, Assert(m_node.chainman)->GetConsensus())) ++block.nNonce;
         }
         std::shared_ptr<const CBlock> shared_pblock = std::make_shared<const CBlock>(block);
         // Alternate calls between Chainman's ProcessNewBlock and submitSolution
