@@ -1,102 +1,80 @@
-v31.4 Release Notes
-===================
+Whive Core 31.2 Release Notes (draft)
+=====================================
 
-Bitcoin Core version 31.4 is now available from:
+Whive Core 31.2 has not been released yet. No binaries have been published;
+build it from source as described in the [README](/README.md).
 
-  <https://bitcoincore.org/bin/bitcoin-core-31.4/>
-
-This release includes various bug fixes and performance
-improvements, as well as updated translations.
+This version rebuilds Whive on Bitcoin Core 31.2. The previous Whive release
+line was 22.2.2.
 
 Please report bugs using the issue tracker at GitHub:
 
-  <https://github.com/bitcoin/bitcoin/issues>
-
-To receive security and update notifications, please subscribe to:
-
-  <https://bitcoincore.org/en/list/announcements/join/>
+  <https://github.com/whiveio/whive/issues>
 
 How to Upgrade
 ==============
 
-If you are running an older version, shut it down. Wait until it has completely
-shut down (which might take a few minutes in some cases), then run the installer
-(on Windows) or just copy over `/Applications/Bitcoin-Qt` (on macOS) or
-`bin/` and `libexec/` (on Linux).
+Back up your wallets and `whive.conf` first. Shut down the older version and
+wait until it has completely stopped, then install the new programs. Whive Core
+keeps using the same data directory.
 
-Upgrading directly from a version of Bitcoin Core that has reached its EOL is
-possible, but it might take some time if the data directory needs to be
-migrated. Old wallet versions of Bitcoin Core are generally supported.
+Wallets
+-------
+
+Legacy (Berkeley DB) wallets can no longer be loaded. Wallets created by 22.x
+are of this type unless they were created as descriptor wallets. Convert them
+with the `migratewallet` RPC, after making a backup.
 
 Compatibility
-==============
+=============
 
-Bitcoin Core is supported and tested on the following operating systems or
-newer: Linux Kernel 3.17, macOS 14, and Windows 10 (version 1903). Bitcoin Core
-should also work on most other Unix-like systems but is not as frequently tested
-on them. It is not recommended to use Bitcoin Core on unsupported systems.
+Whive Core 31.2 follows the same chain as the deployed 22.x and 29.x nodes. The
+mainnet and testnet values are taken from the 22.2.2 source and recorded in
+`whive/golden.json`.
+
+Bitcoin Core 31.2 supports Linux kernel 3.17, macOS 14 and Windows 10 (version
+1903) or newer. Whive Core has so far been tested on Linux and macOS only.
 
 Notable changes
 ===============
 
-### Net
+Consensus
+---------
 
-- #36716 net: only monitor select exceptions while connecting
-- #36818 seeds: drop 21.ninja as a makeseeds source
-- #36894 net_processing: set fDisconnect instead of calling DisconnectNode
-- #36997 seeds: add fish.foo as a makeseeds source
-- #37098 chainparams: Replace achownodes.xyz with achownodes.org
+- The block subsidy is defined as zero from the 64th halving (height
+  13,440,000). 22.2.2 used the 100th, which left the result undefined in
+  between. The subsidy already reaches zero at height 7,350,000, so the schedule
+  up to height 13,440,000 is unchanged.
 
-### Build
+P2P
+---
 
-- #35765 depends: keep local source archives in WORK_PATH
-- #36889 cmake: Switch include_directories -> target_include_directories
-- #36927 build: remove dev errors from dev-mode
-- #37256 build: Drop LSArchitecturePriority from Apple plist
+- Header synchronization checks DarkGravityWave difficulty before headers are
+  stored, so Bitcoin Core's protection against low-work header floods also works
+  on Whive.
 
-### Test
+Mining
+------
 
-- #37010 test: fix no-immediate-response check in p2p_orphan_handling.py
-- #37011 test: fix input check of bumped tx in wallet_spend_unconfirmed.py
-- #37172 test: fix unloaded wallet check in -getinfo test
+- `whive-node` provides Bitcoin Core's IPC mining interface (`-ipcbind=unix`),
+  which Stratum V2 template providers use. Pool and miner software must hash with
+  yespower.
 
-### CI
+Test networks
+-------------
 
-- #36701 ci: Disable tests on ARM32 in GHA yaml
+- A Whive testnet4 is defined with its own genesis, network magic and ports. It
+  has no seed nodes.
 
-### Doc
+Changes from Bitcoin Core
+=========================
 
-- #36957 doc: add 389 (multipath) and 394 (rawtr) to bips.md
-- #37000 docs: update asmap-data URL with new github org
-
-### Misc
-
-- #36869 refactor, memusage: Make fields of STL helper structs public
-- #37007 refactor: Add missing explicit instantiations of function templates
-- #37277 tracing: report ConnectBlock benchmark time in milliseconds
+Everything in Bitcoin Core 23.0 to 31.2 that does not conflict with the above is
+included. See [Bitcoin Core's 31.2 release notes](release-notes/bitcoin-core-31.2.md)
+and the older files in [doc/release-notes](release-notes).
 
 Credits
 =======
 
-Thanks to everyone who directly contributed to this release:
-
-- 0xB10C
-- Antoine Poinsot
-- Ava Chow
-- Cory Fields
-- Eugene Siegel
-- fanquake
-- Hennadii Stepanov
-- jeanpablo
-- jurraca
-- Lőrinc
-- MarcoFalke
-- naturalflavo
-- Ryan Ofsky
-- Sebastian Falbesoner
-- Sjors Provoost
-- Vasil Dimov
-- Will Clark
-
-As well as to everyone that helped with translations on
-[Transifex](https://explore.transifex.com/bitcoin/bitcoin/).
+Thanks to everyone who contributed to Whive Core, and to the Bitcoin Core
+developers, whose work this release is built on.

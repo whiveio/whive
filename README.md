@@ -1,37 +1,88 @@
-Bitcoin Core integration/staging tree
+Whive Core integration/staging tree
 =====================================
 
-https://bitcoincore.org
+https://whive.io
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+What is Whive?
+--------------
 
-What is Bitcoin Core?
----------------------
+Whive is a blockchain protocol that extends the Bitcoin blockchain to enable
+trustless rewards for engineering sustainable solutions.
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
+Whive Core connects to the Whive peer-to-peer network to download and fully
 validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+interface, which can be optionally built. It is based on Bitcoin Core, and
+differs from it mainly in its proof of work (yespower), its difficulty
+adjustment (DarkGravityWave), its block reward and its network parameters.
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+Further information about Whive Core is available in the [doc folder](/doc).
+Parts of that documentation still describe Bitcoin Core and use its program
+names; see [Program and file names](#program-and-file-names).
+
+Building
+--------
+
+```bash
+cmake -B build
+cmake --build build
+cmake --install build   # optional
+```
+
+Add `-DBUILD_GUI=ON` to the first command to build the graphical interface,
+`whive-qt`. See the build notes for the required packages and for options:
+
+- [Dependencies](doc/dependencies.md)
+- [macOS](doc/build-osx.md)
+- [Unix](doc/build-unix.md)
+- [Windows](doc/build-windows.md)
+- [FreeBSD](doc/build-freebsd.md), [OpenBSD](doc/build-openbsd.md) and [NetBSD](doc/build-netbsd.md)
+
+Program and file names
+----------------------
+
+| Bitcoin Core | Whive Core | |
+| --- | --- | --- |
+| `bitcoind` | `whived` | daemon |
+| `bitcoin-node` | `whive-node` | daemon with the IPC mining interface |
+| `bitcoin-cli` | `whive-cli` | RPC client |
+| `bitcoin-qt` | `whive-qt` | graphical interface |
+| `bitcoin-wallet`, `bitcoin-tx`, `bitcoin-util` | `whive-wallet`, `whive-tx`, `whive-util` | offline tools |
+| `bitcoin` | `whive` | wrapper for the programs above |
+| `bitcoin.conf` | `whive.conf` | configuration file |
+
+CMake target names are unchanged from Bitcoin Core, so a single program is built
+with, for example, `cmake --build build --target bitcoind`.
+
+Default data directory, which also holds `whive.conf`:
+
+| System | Data directory |
+| --- | --- |
+| Linux | `$HOME/.whive/` |
+| macOS | `$HOME/Library/Application Support/Whive/` |
+| Windows | `%LOCALAPPDATA%\Whive\`, or `%APPDATA%\Whive\` if it already exists |
+
+On mainnet, Whive Core uses port 8372 for peers and port 1867 for RPC.
 
 License
 -------
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
+Whive Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
 information or see https://opensource.org/license/MIT.
 
 Development Process
 -------------------
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+[Tags](https://github.com/whiveio/whive/tags) indicate official release
+versions of Whive Core. Branches are not guaranteed to be stable.
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+Whive's own code is kept in [src/whive](/src/whive) where possible, so that new
+Bitcoin Core releases can be adopted with few conflicts. Whive's consensus and
+network values are recorded in [whive/golden.json](/whive/golden.json). After
+any change or merge, check the tree against them:
+
+```bash
+test/lint/lint-whive.py
+```
 
 The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
 and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
@@ -39,41 +90,21 @@ and useful hints for developers can be found in [doc/developer-notes.md](doc/dev
 Testing
 -------
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+Unit tests are built by default and can be run with `ctest --test-dir build`.
+Further details can be found in [/src/test/README.md](/src/test/README.md).
 
-### Automated Testing
-
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
-
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
-
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
-
-### Manual Quality Assurance (QA) Testing
+There are also [regression and integration tests](/test), written in Python.
+They can be run, if the [test dependencies](/test) are installed, with
+`build/test/functional/test_runner.py`. These tests mine many yespower blocks:
+on a slow or busy machine, add `--timeout-factor=4`.
 
 Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
+code. This is especially important for large or high-risk changes.
 
-Translations
+Useful links
 ------------
 
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+* Website: https://whive.io
+* Issues: https://github.com/whiveio/whive/issues
+* Twitter: https://twitter.com/whiveio
+* Telegram: https://t.me/whiveio
