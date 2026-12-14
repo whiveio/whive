@@ -43,6 +43,7 @@ add_library(whive_yespower SHARED
   ${PROJECT_SOURCE_DIR}/src/crypto/yespower/yespower-opt.c
   ${PROJECT_SOURCE_DIR}/src/crypto/yespower/yespower.c
 )
+target_compile_options(whive_yespower PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
 set_target_properties(whive_yespower PROPERTIES
   C_VISIBILITY_PRESET default
   LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib
