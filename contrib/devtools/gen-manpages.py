@@ -10,13 +10,13 @@ import tempfile
 import argparse
 
 BINARIES = [
-'bin/bitcoin',
-'bin/bitcoind',
-'bin/bitcoin-cli',
-'bin/bitcoin-tx',
-'bin/bitcoin-wallet',
-'bin/bitcoin-util',
-'bin/bitcoin-qt',
+'bin/whive',
+'bin/whived',
+'bin/whive-cli',
+'bin/whive-tx',
+'bin/whive-wallet',
+'bin/whive-util',
+'bin/whive-qt',
 ]
 
 parser = argparse.ArgumentParser(
