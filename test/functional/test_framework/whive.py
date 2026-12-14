@@ -8,6 +8,14 @@ Every Whive-specific constant the framework needs lives here, so upstream's
 framework files change by an import and a name, not by a value. The values
 must agree with whive/golden.json; test/lint/lint-whive.py checks the framework.
 """
+import configparser
+import ctypes
+import functools
+import glob
+import os
+import sys
+from pathlib import Path
+
 
 # Config file the node reads by default (BITCOIN_CONF_FILENAME).
 CONF_FILENAME = "whive.conf"
@@ -49,14 +57,6 @@ HASH_CACHE_DIR = "hashes"
 # Python. The build produces lib/libwhive_yespower from the node's own sources
 # (cmake/whive.cmake); this loads it on first use. Transactions are still
 # hashed with double SHA-256, exactly as on the node.
-
-import configparser
-import ctypes
-import functools
-import glob
-import os
-import sys
-from pathlib import Path
 
 _yespower = None
 _MODULE_PATH = Path(os.path.abspath(__file__))  # captured at import, before any chdir

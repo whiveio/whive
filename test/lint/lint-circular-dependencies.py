@@ -22,6 +22,9 @@ EXPECTED_CIRCULAR_DEPENDENCIES = (
     "wallet/wallet -> wallet/walletdb -> wallet/wallet",
     "kernel/coinstats -> validation -> kernel/coinstats",
     "versionbits -> versionbits_impl -> versionbits",
+    # Whive: one-line hooks from upstream files into src/whive
+    "kernel/chainparams -> whive/chainparams -> kernel/chainparams",
+    "primitives/block -> whive/pow_hash -> primitives/block",
 
     # Temporary, removed in followup https://github.com/bitcoin/bitcoin/pull/24230
     "index/base -> node/context -> net_processing -> index/blockfilterindex -> index/base",
