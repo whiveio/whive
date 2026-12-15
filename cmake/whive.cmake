@@ -44,8 +44,13 @@ add_library(whive_yespower SHARED
   ${PROJECT_SOURCE_DIR}/src/crypto/yespower/yespower.c
 )
 target_compile_options(whive_yespower PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
+# Python cannot load a sanitizer-instrumented library.
+target_compile_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
+target_link_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
 set_target_properties(whive_yespower PROPERTIES
   C_VISIBILITY_PRESET default
-  LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib
-  RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib
+  WINDOWS_EXPORT_ALL_SYMBOLS ON
+  # The generator expression stops Visual Studio appending the configuration.
+  LIBRARY_OUTPUT_DIRECTORY $<1:${PROJECT_BINARY_DIR}/lib>
+  RUNTIME_OUTPUT_DIRECTORY $<1:${PROJECT_BINARY_DIR}/lib>
 )

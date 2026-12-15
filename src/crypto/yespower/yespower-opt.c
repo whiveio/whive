@@ -50,7 +50,9 @@
  * XOP, some slowdown is sometimes observed on Intel CPUs with AVX.
  */
 
-#ifdef __XOP__
+#ifdef _MSC_VER
+/* MSVC rejects #warning in C before C23. */
+#elif defined(__XOP__)
 #warning "Note: XOP is enabled.  That's great."
 #elif defined(__AVX__)
 #warning "Note: AVX is enabled.  That's OK."
@@ -115,6 +117,10 @@
 #define unlikely(exp) __builtin_expect(exp, 0)
 #else
 #define unlikely(exp) (exp)
+#endif
+
+#ifdef _MSC_VER
+#define __thread __declspec(thread)
 #endif
 
 #ifdef __SSE__
