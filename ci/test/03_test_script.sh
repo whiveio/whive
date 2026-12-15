@@ -156,6 +156,12 @@ if [ "$RUN_UNIT_TESTS" = "true" ]; then
 fi
 
 if [ "$RUN_FUNCTIONAL_TESTS" = "true" ]; then
+  # Whive: the test framework hashes blocks through a shared library, which must
+  # match the architecture of Python, not of the cross-compiled node.
+  if [ "${WHIVE_NATIVE_YESPOWER_LIB}" = "true" ]; then
+    export WHIVE_YESPOWER_LIB="${BASE_SCRATCH_DIR}/libwhive_yespower.so"
+    gcc -shared -fPIC -O2 -w -o "${WHIVE_YESPOWER_LIB}" "${BASE_ROOT_DIR}"/src/crypto/yespower/{sha256,yespower-opt,yespower}.c
+  fi
   # parses TEST_RUNNER_EXTRA as an array which allows for multiple arguments such as TEST_RUNNER_EXTRA='--exclude "rpc_bind.py --ipv6"'
   eval "TEST_RUNNER_EXTRA=($TEST_RUNNER_EXTRA)"
   LD_LIBRARY_PATH="${DEPENDS_DIR}/${HOST}/lib" \

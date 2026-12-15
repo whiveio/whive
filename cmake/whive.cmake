@@ -18,6 +18,7 @@ set(WHIVE_OUTPUT_NAMES
   bitcoin            whive
   bitcoin-chainstate whive-chainstate
   test_bitcoin       test_whive
+  test_bitcoin-qt    test_whive-qt
   bench_bitcoin      bench_whive
 )
 
