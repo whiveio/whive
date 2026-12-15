@@ -12,6 +12,7 @@
 #include <util/chaintype.h>
 #include <util/check.h>
 #include <util/overflow.h>
+#include <whive/pow.h>
 
 #include <cstdint>
 #include <optional>
@@ -120,5 +121,8 @@ FUZZ_TARGET(pow_transition, .init = initialize_pow)
     }
     auto last_block{blocks.back().get()};
     unsigned int new_nbits{GetNextWorkRequired(last_block, nullptr, consensus_params)};
-    Assert(PermittedDifficultyTransition(consensus_params, last_block->nHeight + 1, last_block->nBits, new_nbits));
+    // Whive: headers sync checks DarkGravityWave, not upstream's two-week rule.
+    DgwHeaderWindow window;
+    window.Seed(*last_block);
+    Assert(PermittedDifficultyTransitionDGW(consensus_params, window.Entries(), last_block->nHeight, new_nbits));
 }
