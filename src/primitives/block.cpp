@@ -5,7 +5,6 @@
 
 #include <primitives/block.h>
 
-#include <hash.h>
 #include <tinyformat.h>
 #include <whive/pow_hash.h>
 

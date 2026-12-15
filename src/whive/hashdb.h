@@ -15,7 +15,7 @@
 class CHashDB : public CDBWrapper
 {
 public:
-    explicit CHashDB(DBParams params);
+    explicit CHashDB(const DBParams& params);
 };
 
 extern std::unique_ptr<CHashDB> phashdb;
