@@ -550,11 +550,11 @@ public:
                 .blockhash = uint256{"215d849c582ad7f42075e68595a1ecd3aef53d0db9ff0a7651c115537c6a4460"},
             },
             {
-                // For use by fuzz target src/test/fuzz/utxo_snapshot.cpp
+                // For use by fuzz target src/test/fuzz/utxo_snapshot.cpp, whose block hash is FuzzBlockHash()
                 .height = 200,
-                .hash_serialized = AssumeutxoHash{uint256{"4f34d431c3e482f6b0d67b64609ece3964dc8d7976d02ac68dd7c9c1421738f2"}},
+                .hash_serialized = AssumeutxoHash{uint256{"5671bd8547155c64333050fc7304830abb97bc399f98c441296c8c99406dd869"}},
                 .m_chain_tx_count = 201,
-                .blockhash = uint256{"5e93653318f294fb5aa339d00bbf8cf1c3515488ad99412c37608b139ea63b27"},
+                .blockhash = uint256{"10d1336474bac5fa07ef37c09910087cba4eb5c57453b18f0cef86db23289515"},
             },
             {
                 // For use by test/functional/feature_assumeutxo.py and test/functional/tool_bitcoin_chainstate.py

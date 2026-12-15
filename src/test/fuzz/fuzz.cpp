@@ -4,8 +4,10 @@
 
 #include <test/fuzz/fuzz.h>
 
+#include <hash.h>
 #include <netaddress.h>
 #include <netbase.h>
+#include <primitives/block.h>
 #include <test/fuzz/util/check_globals.h>
 #include <test/util/coverage.h>
 #include <test/util/random.h>
@@ -14,6 +16,7 @@
 #include <util/fs.h>
 #include <util/sock.h>
 #include <util/time.h>
+#include <whive/pow_hash.h>
 
 #include <algorithm>
 #include <csignal>
@@ -92,6 +95,24 @@ const std::function<std::string()> G_TEST_GET_FULL_NAME{[]{
     return std::string{g_fuzz_target};
 }};
 
+/**
+ * Block hash used while fuzzing. A yespower hash takes milliseconds, and much longer with sanitizers,
+ * so tests that build many headers would run for hours. Like the simplified CheckProofOfWork(), this
+ * replaces it with a cheap hash. Genesis blocks keep their real hash, which chainparams asserts.
+ */
+static uint256 FuzzBlockHash(const CBlockHeader& header)
+{
+    const uint256 cheap{(HashWriter{} << header).GetHash()};
+    if (!header.hashPrevBlock.IsNull()) return cheap;
+    // Tests hash the same genesis block over and over, so remember the last one.
+    static thread_local uint256 last_cheap, last_hash;
+    if (cheap != last_cheap) {
+        last_hash = SerializeHashYespower(header);
+        last_cheap = cheap;
+    }
+    return last_hash;
+}
+
 static void initialize()
 {
     CheckGlobals check{};
@@ -162,6 +183,7 @@ static void initialize()
             assert(EnableFuzzDeterminism());
         }
     }
+    if (EnableFuzzDeterminism()) g_block_hash_cache_hook = &FuzzBlockHash;
     Assert(!g_test_one_input);
     g_test_one_input = &it->second.test_one_input;
     it->second.opts.init();

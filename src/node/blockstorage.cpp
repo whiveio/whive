@@ -1257,12 +1257,13 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
     // <datadir>/hashes where earlier releases kept it, reusing its params so the
     // cache size, the in-memory flag used by tests and the -reindex wipe carry
     // over. Only the instance that opens the cache owns it: tests and the GUI
-    // reindex retry can have a second BlockManager alive.
-    if (phashdb == nullptr) {
+    // reindex retry can have a second BlockManager alive. A hook that is already
+    // installed is left alone: the fuzz tests install their own.
+    if (phashdb == nullptr && g_block_hash_cache_hook.load(std::memory_order_acquire) == nullptr) {
         DBParams hash_db_params{m_opts.block_tree_db_params};
         hash_db_params.path = m_opts.block_tree_db_params.path.parent_path().parent_path() / "hashes";
         try {
-            phashdb = std::make_unique<CHashDB>(std::move(hash_db_params));
+            phashdb = std::make_unique<CHashDB>(hash_db_params);
         } catch (const std::exception& e) {
             LogWarning("Could not open the yespower hash cache (%s); hashing uncached\n", e.what());
             phashdb.reset();
