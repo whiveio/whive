@@ -6,4 +6,4 @@
 
 std::unique_ptr<CHashDB> phashdb;
 
-CHashDB::CHashDB(DBParams params) : CDBWrapper{std::move(params)} {}
+CHashDB::CHashDB(const DBParams& params) : CDBWrapper{params} {}
