@@ -14,6 +14,7 @@ export CI_CONTAINER_CAP="--security-opt seccomp=unconfined"
 export PACKAGES="llvm clang g++-multilib"
 export DEP_OPTS="DEBUG=1 NO_IPC=1"
 export GOAL="install"
+export WHIVE_NATIVE_YESPOWER_LIB="true"  # Python is 64-bit here and cannot load the 32-bit library
 export CI_LIMIT_STACK_SIZE=1
 export BITCOIN_CONFIG="\
  --preset=dev-mode \
