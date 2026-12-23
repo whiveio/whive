@@ -48,6 +48,10 @@ target_compile_options(whive_yespower PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
 # Python cannot load a sanitizer-instrumented library.
 target_compile_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
 target_link_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
+# A MinGW DLL otherwise imports libgcc_s_seh-1.dll, which Windows test machines lack.
+if(MINGW)
+  target_link_options(whive_yespower PRIVATE -static)
+endif()
 set_target_properties(whive_yespower PROPERTIES
   C_VISIBILITY_PRESET default
   WINDOWS_EXPORT_ALL_SYMBOLS ON
