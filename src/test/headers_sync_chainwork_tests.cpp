@@ -5,12 +5,14 @@
 #include <chain.h>
 #include <chainparams.h>
 #include <consensus/params.h>
+#include <hash.h>
 #include <headerssync.h>
 #include <net_processing.h>
 #include <pow.h>
 #include <test/util/common.h>
 #include <test/util/setup_common.h>
 #include <validation.h>
+#include <whive/pow_hash.h>
 
 #include <cstddef>
 #include <vector>
@@ -51,7 +53,28 @@ constexpr arith_uint256 CHAIN_WORK{TARGET_BLOCKS * 2};
 constexpr size_t REDOWNLOAD_BUFFER_SIZE{TARGET_BLOCKS - (MAX_HEADERS_RESULTS + 123)};
 constexpr size_t COMMITMENT_PERIOD{600}; // Somewhat close to mainnet.
 
+/**
+ * Whive: this test builds 30,000 headers, and a yespower hash per attempt made it
+ * run for minutes, and far longer with sanitizers. It tests header sync, not the
+ * hash, so use a cheap one. The genesis block keeps its real hash, which the block
+ * index already holds.
+ */
+static uint256 CheapBlockHash(const CBlockHeader& header)
+{
+    const uint256 cheap{(HashWriter{} << header).GetHash()};
+    if (!header.hashPrevBlock.IsNull()) return cheap;
+    static thread_local uint256 last_cheap, last_hash;
+    if (cheap != last_cheap) {
+        last_hash = SerializeHashYespower(header);
+        last_cheap = cheap;
+    }
+    return last_hash;
+}
+
 struct HeadersGeneratorSetup : public RegTestingSetup {
+    const BlockHashCacheHook m_prev_hook{g_block_hash_cache_hook.exchange(&CheapBlockHash)};
+    ~HeadersGeneratorSetup() { g_block_hash_cache_hook.store(m_prev_hook); }
+
     const CBlock& genesis{Params().GenesisBlock()};
     CBlockIndex& chain_start{WITH_LOCK(::cs_main, return *Assert(m_node.chainman->m_blockman.LookupBlockIndex(genesis.GetHash())))};
 
