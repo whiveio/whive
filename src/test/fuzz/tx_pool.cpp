@@ -233,7 +233,8 @@ FUZZ_TARGET(tx_pool_standard, .init = initialize_tx_pool)
     outpoints_rbf = outpoints_supply;
 
     // The sum of the values of all spendable outpoints
-    constexpr CAmount SUPPLY_TOTAL{COINBASE_MATURITY * 50 * COIN};
+    // Whive: the mature coinbases are below the first regtest halving, so each pays the block-1 subsidy.
+    const CAmount SUPPLY_TOTAL{COINBASE_MATURITY * GetBlockSubsidy(1, node.chainman->GetConsensus())};
 
     SetMempoolConstraints(*node.args, fuzzed_data_provider);
     auto tx_pool_{MakeMempool(fuzzed_data_provider, node)};
