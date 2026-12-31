@@ -25,9 +25,11 @@ add_library(bitcoin_crypto STATIC EXCLUDE_FROM_ALL
   ../support/cleanse.cpp
 )
 
-# Whive: yespower is third-party C with informational #warning lines.
+# Whive: yespower is third-party C with informational #warning lines. It is
+# also the block hash, and unoptimized it hashes at half speed or worse, so
+# Debug builds keep -O2 for it, as release builds have.
 set_source_files_properties(yespower/sha256.c yespower/yespower-opt.c yespower/yespower.c
-  PROPERTIES COMPILE_OPTIONS $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>
+  PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>;$<$<AND:$<CONFIG:Debug>,$<NOT:$<C_COMPILER_ID:MSVC>>>:-O2>"
 )
 
 target_link_libraries(bitcoin_crypto

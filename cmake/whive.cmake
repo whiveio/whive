@@ -45,6 +45,8 @@ add_library(whive_yespower SHARED
   ${PROJECT_SOURCE_DIR}/src/crypto/yespower/yespower.c
 )
 target_compile_options(whive_yespower PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
+# As in src/crypto: keep yespower optimized in Debug builds.
+target_compile_options(whive_yespower PRIVATE $<$<AND:$<CONFIG:Debug>,$<NOT:$<C_COMPILER_ID:MSVC>>>:-O2>)
 # Python cannot load a sanitizer-instrumented library.
 target_compile_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
 target_link_options(whive_yespower PRIVATE $<$<NOT:$<C_COMPILER_ID:MSVC>>:-fno-sanitize=all>)
