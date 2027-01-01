@@ -80,6 +80,7 @@ add_executable(test_bitcoin
   pow_tests.cpp
   whive_pow_hash_tests.cpp
   whive_checkpoints_tests.cpp
+  whive_hashdb_tests.cpp
   whive_pow_tests.cpp
   prevector_tests.cpp
   private_broadcast_tests.cpp

@@ -18,6 +18,10 @@ public:
     explicit CHashDB(const DBParams& params);
 };
 
-extern std::unique_ptr<CHashDB> phashdb;
+/** The cache the node has open, or nullptr. A caller keeps the database alive
+ *  for as long as it holds the returned pointer, so closing the cache while
+ *  another thread is hashing cannot free the database under it. */
+std::shared_ptr<CHashDB> GetHashDB();
+void SetHashDB(std::shared_ptr<CHashDB> db);
 
 #endif // BITCOIN_WHIVE_HASHDB_H

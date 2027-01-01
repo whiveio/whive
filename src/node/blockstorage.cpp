@@ -1231,8 +1231,9 @@ static auto InitBlocksdirXorKey(const BlockManager::Options& opts)
  *  miss. Installed as g_block_hash_cache_hook while the cache is open. */
 static uint256 CachedBlockHashFromDB(const CBlockHeader& header)
 {
-    // phashdb can be absent if teardown races a late caller.
-    CHashDB* const db{phashdb.get()};
+    // The cache can already be closed if teardown races a late caller. The
+    // shared pointer keeps it open until this call returns.
+    const std::shared_ptr<CHashDB> db{GetHashDB()};
     if (db == nullptr) return SerializeHashYespower(header);
 
     uint256 hash;
@@ -1259,16 +1260,17 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
     // over. Only the instance that opens the cache owns it: tests and the GUI
     // reindex retry can have a second BlockManager alive. A hook that is already
     // installed is left alone: the fuzz tests install their own.
-    if (phashdb == nullptr && g_block_hash_cache_hook.load(std::memory_order_acquire) == nullptr) {
+    if (GetHashDB() == nullptr && g_block_hash_cache_hook.load(std::memory_order_acquire) == nullptr) {
         DBParams hash_db_params{m_opts.block_tree_db_params};
         hash_db_params.path = m_opts.block_tree_db_params.path.parent_path().parent_path() / "hashes";
+        std::shared_ptr<CHashDB> db;
         try {
-            phashdb = std::make_unique<CHashDB>(hash_db_params);
+            db = std::make_shared<CHashDB>(hash_db_params);
         } catch (const std::exception& e) {
             LogWarning("Could not open the yespower hash cache (%s); hashing uncached\n", e.what());
-            phashdb.reset();
         }
-        if (phashdb != nullptr) {
+        if (db != nullptr) {
+            SetHashDB(std::move(db));
             m_owns_hash_cache = true;
             g_block_hash_cache_hook.store(&CachedBlockHashFromDB, std::memory_order_release);
         }
@@ -1287,10 +1289,11 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
 BlockManager::~BlockManager()
 {
     if (!m_owns_hash_cache) return;
-    // The hook must stop being reachable before the database it reads is
-    // destroyed.
+    // Unhook first so no new caller reaches the cache. A caller already inside
+    // the hook holds its own reference, so the database closes when the last
+    // such call returns.
     g_block_hash_cache_hook.store(nullptr, std::memory_order_release);
-    phashdb.reset();
+    SetHashDB(nullptr);
     m_owns_hash_cache = false;
 }
 
