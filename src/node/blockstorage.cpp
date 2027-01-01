@@ -1227,21 +1227,15 @@ static auto InitBlocksdirXorKey(const BlockManager::Options& opts)
     return Obfuscation{obfuscation};
 }
 
-/** Read a header's yespower hash from the cache, computing and storing it on a
- *  miss. Installed as g_block_hash_cache_hook while the cache is open. */
+/** A header's yespower hash, through the cache (see whive/hashdb.h).
+ *  Installed as g_block_hash_cache_hook while the cache is open. */
 static uint256 CachedBlockHashFromDB(const CBlockHeader& header)
 {
     // The cache can already be closed if teardown races a late caller. The
     // shared pointer keeps it open until this call returns.
     const std::shared_ptr<CHashDB> db{GetHashDB()};
     if (db == nullptr) return SerializeHashYespower(header);
-
-    uint256 hash;
-    if (!db->Read(header, hash)) {
-        hash = SerializeHashYespower(header);
-        db->Write(header, hash);
-    }
-    return hash;
+    return db->BlockHash(header);
 }
 
 BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
@@ -1265,7 +1259,7 @@ BlockManager::BlockManager(const util::SignalInterrupt& interrupt, Options opts)
         hash_db_params.path = m_opts.block_tree_db_params.path.parent_path().parent_path() / "hashes";
         std::shared_ptr<CHashDB> db;
         try {
-            db = std::make_shared<CHashDB>(hash_db_params);
+            db = OpenHashDB(hash_db_params, GetConsensus());
         } catch (const std::exception& e) {
             LogWarning("Could not open the yespower hash cache (%s); hashing uncached\n", e.what());
         }
