@@ -53,10 +53,11 @@ BOOST_AUTO_TEST_SUITE(whive_checkpoints_tests)
 BOOST_AUTO_TEST_CASE(checkpoint_lists)
 {
     const whive::Checkpoints& main{whive::GetCheckpoints(ChainType::MAIN)};
-    BOOST_CHECK_EQUAL(main.size(), 11U);
+    BOOST_CHECK_EQUAL(main.size(), 12U);
     BOOST_CHECK_EQUAL(main.begin()->first, 11111);
-    BOOST_CHECK_EQUAL(main.rbegin()->first, 250000);
-    BOOST_CHECK(main.rbegin()->second == uint256{"000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06"});
+    BOOST_CHECK_EQUAL(main.rbegin()->first, 354000);
+    BOOST_CHECK(main.at(250000) == uint256{"000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06"});
+    BOOST_CHECK(main.rbegin()->second == uint256{"0000065b5792d49c7a773a42c9f48ae4fc135666de36a30eeed973bd67e8eb9f"});
     for (const ChainType chain : {ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST}) {
         BOOST_CHECK(whive::GetCheckpoints(chain).empty());
     }

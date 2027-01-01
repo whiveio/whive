@@ -12,8 +12,8 @@
 namespace whive {
 namespace {
 
-// From the Whive v29 build the live mainnet nodes run (fc45c09c63
-// src/kernel/chainparams.cpp). Guarded by whive/golden.json.
+// Up to 250000: from the Whive v29 build the live mainnet nodes run
+// (fc45c09c63 src/kernel/chainparams.cpp). Guarded by whive/golden.json.
 const Checkpoints MAIN_CHECKPOINTS{
     {11111, uint256{"0000002160e0166d61a870f71d2539435f82b23d6dd62dc30b130f3e7e2f6ef4"}},
     {33333, uint256{"000000f3d6ece60807f11ec7db2b3ab81bf6168d0debb738aee09def276993f9"}},
@@ -26,6 +26,8 @@ const Checkpoints MAIN_CHECKPOINTS{
     {216116, uint256{"0000007c05a79cbb762d53539939aa7ca75f9003bcff9718e8abe56db1096c73"}},
     {225430, uint256{"000001366e106deb7e4b5f5b1f20037035fd27198b881830fa2efda89e1cef31"}},
     {250000, uint256{"000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06"}},
+    // Added for 31.4; the same block as defaultAssumeValid.
+    {354000, uint256{"0000065b5792d49c7a773a42c9f48ae4fc135666de36a30eeed973bd67e8eb9f"}},
 };
 
 const Checkpoints NO_CHECKPOINTS{};

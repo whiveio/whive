@@ -22,10 +22,10 @@ namespace whive {
 /** Block hashes, by height, that the chain must contain. */
 using Checkpoints = std::map<int, uint256>;
 
-/** A chain's checkpoints. Mainnet has the 11 that Whive v29 nodes enforce;
- *  the other chains have none. Upstream removed checkpoints in v30 (#31649);
- *  Whive keeps them so this release rejects the same deep reorgs as the
- *  live network. */
+/** A chain's checkpoints. Mainnet has the 11 that Whive v29 nodes enforce,
+ *  up to height 250000, and one at 354000; the other chains have none.
+ *  Upstream removed checkpoints in v30 (#31649); Whive keeps them so this
+ *  release rejects at least the deep reorgs the live network rejects. */
 const Checkpoints& GetCheckpoints(ChainType chain);
 
 /** The highest checkpoint whose block is in the block index, or nullptr.

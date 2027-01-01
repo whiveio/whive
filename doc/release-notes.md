@@ -50,6 +50,10 @@ Consensus
   250,000) are kept, although Bitcoin Core removed checkpoints in 30.0. A fork
   that branches off below the last checkpoint is rejected, as on 29.x.
 
+- A new checkpoint at height 354,000 is added. Once a node has that block, it
+  rejects any reorg that forks off below it. The checkpoint is on the chain all
+  nodes already follow, so this is not a hard fork.
+
 - The minimum chain work and the default `-assumevalid` block are raised to
   block 354,000. A new node will not leave initial block download on a chain
   with less work than the real chain had at that height.
