@@ -224,6 +224,11 @@ def check_chain(rep, chain, spec, path, cls, raw):
                               ("threshold", "threshold"), ("period", "period")):
             v = assigned(body, f"consensus.vDeployments[Consensus::DEPLOYMENT_TAPROOT].{member}")
             rep.check(f"{k}.taproot.{field}", tr[field], as_int_expr(v) if v else None, where)
+    hs = spec.get("headers_sync")
+    if hs:
+        for field in ("commitment_period", "redownload_buffer_size"):
+            m = re.search(r"\." + field + r"\s*=\s*(\d+)", body)
+            rep.check(f"{k}.headers_sync.{field}", hs[field], int(m.group(1)) if m else None, where)
     seeds = re.findall(r'vSeeds\.emplace_back\("([^"]+)"\)', body)
     for s in spec.get("dns_seeds", []):
         if s not in seeds:
@@ -245,6 +250,33 @@ def check_chain(rep, chain, spec, path, cls, raw):
     pending = spec.get("pending", {})
     if pending:
         rep.warn(f"{k}.pending", f"{', '.join(pending)} awaiting a decision; see decisions_pending")
+
+
+CHECKPOINTS_FILE = "src/whive/checkpoints.cpp"
+
+
+def check_checkpoints(rep, tree, chains):
+    """Each chain's checkpoint list must equal golden.json's, entry for entry."""
+    text = strip_comments(tree.read(CHECKPOINTS_FILE) or "")
+    for chain, spec in chains.items():
+        if "checkpoints" not in spec:
+            continue
+        key = f"chains.{chain}.checkpoints"
+        name = f"{chain.upper()}_CHECKPOINTS"
+        m = re.search(re.escape(name) + r"\s*\{(.*?)\};", text, flags=re.S)
+        if not m:
+            rep.fail(key, f"{name} not found in {CHECKPOINTS_FILE}")
+            continue
+        actual = {int(h): x.lower() for h, x in
+                  re.findall(r'\{\s*(\d+)\s*,\s*uint256\{"([0-9a-fA-F]{64})"\}\s*\}', m.group(1))}
+        expected = {int(h): x.lower() for h, x in spec["checkpoints"]["entries"].items()}
+        # Every hash in the list must have been parsed as an entry, so one
+        # written in another style cannot slip in unchecked.
+        written = len(re.findall(r"uint256\s*[{(]", m.group(1)))
+        if written != len(actual):
+            rep.fail(key, f"{written} hashes in {name} but only {len(actual)} parse as {{height, uint256{{\"...\"}}}}")
+        for h in sorted(expected.keys() | actual.keys()):
+            rep.check(f"{key}.{h}", expected.get(h), actual.get(h), CHECKPOINTS_FILE)
 
 
 def check_rpc_ports(rep, tree, chains):
@@ -398,6 +430,7 @@ def main():
             rep.fail(f"chains.{chain}", f"none of {CHAIN_CLASSES[chain]} found under src/")
             continue
         check_chain(rep, chain, spec, *bodies[chain])
+    check_checkpoints(rep, tree, golden["chains"])
     check_rpc_ports(rep, tree, golden["chains"])
     check_subsidy(rep, tree, golden)
     check_money(rep, tree, golden)

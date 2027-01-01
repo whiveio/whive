@@ -3,13 +3,13 @@
   "about": "Whive invariants. Every value here was taken from a named source, not from the tree being checked. Change a value only in a commit of its own with subject prefix 'whive-golden:', never in a merge or rebase commit.",
   "reference": {
     "deployed_code": "origin/master 889dcb01e6 (Whive Core 22.2.2, autotools). This is the code that produced the deployed mainnet and testnet chains.",
-    "upstream_base": "v31.2",
+    "upstream_base": "v31.4",
     "verified_tip": {
-      "height": 313081,
-      "hash": "0000004f840e4fb6dfa369dbf1bd5ac8432eec68f352493841d49c201bd14213",
-      "bits": "1e008422",
-      "chainwork": "1b2578faafab",
-      "how": "Three full mainnet reindexes on the v30.4 line, all bit-identical, zero rejections."
+      "height": 355841,
+      "hash": "000000d9cb9601c710ec9cd7720794fd369722117dbf53b02be556f3a81ce0d5",
+      "bits": "1e04caf1",
+      "chainwork": "1b7c18379042",
+      "how": "Full syncs from genesis with -assumevalid=0 and an empty hash cache on the v31.2 rebuild (macOS arm64 and Linux x86_64), 2026-12-31: tip, UTXO set hash and MuHash identical to the live v29 node on mujina."
     }
   },
   "decisions_pending": {
@@ -53,10 +53,11 @@
         "csv": 6048,
         "segwit": 6048
       },
-      "minimum_chain_work": "105a2324f520",
+      "minimum_chain_work": "1b7b001be417",
       "default_assume_valid": {
-        "hash": "0000000216700af2d51c964a855639820bbac4e60dfb546f2d1e565595e2a012",
-        "height": 135000
+        "hash": "0000065b5792d49c7a773a42c9f48ae4fc135666de36a30eeed973bd67e8eb9f",
+        "height": 354000,
+        "source": "getblockheader on mujina (live v29) and on the Mac's v31 node synced from genesis, identical, 2027-01-01; 1965 blocks (about 13 days) below the tip then"
       },
       "taproot": {
         "bit": 2,
@@ -72,18 +73,35 @@
         "seed.raditech.online"
       ],
       "chain_tx_data": {
-        "time": 1794539156,
-        "tx_count": 720516,
-        "source": "getchaintxstats 4096 at height 349000 on mujina"
+        "time": 1797594628,
+        "tx_count": 729185,
+        "source": "getchaintxstats 4096 at height 354000, identical on mujina and the Mac's v31 node"
       },
       "assumeutxo": {
         "entries": [],
         "why": "The upgrade line's entry at 255759 had m_chain_tx_count = 2 (impossible: the chain had over 255759 coinbases by then) and an unverifiable hash. Left empty until a snapshot is produced and verified."
       },
       "headers_sync": {
-        "commitment_period": 409,
-        "redownload_buffer_size": 10490,
-        "source": "contrib/devtools/headerssync-params.py with GENESIS_TIME 2020-02-02, MINCHAINWORK_HEADERS 135000, 2026-11-18"
+        "commitment_period": 420,
+        "redownload_buffer_size": 10218,
+        "source": "contrib/devtools/headerssync-params.py with GENESIS_TIME 2020-02-02, MINCHAINWORK_HEADERS 354000, 2027-01-01. The same inputs with 135000 reproduce the previous 409/10490."
+      },
+      "checkpoints": {
+        "entries": {
+          "11111": "0000002160e0166d61a870f71d2539435f82b23d6dd62dc30b130f3e7e2f6ef4",
+          "33333": "000000f3d6ece60807f11ec7db2b3ab81bf6168d0debb738aee09def276993f9",
+          "74000": "0000007789b5c8dd87f2a8fb31d18b3639fc60b1866991e191d6828c92ebc45a",
+          "105000": "0000000a1fc213f643f073e02dfbbac76cc540980b52bed2594734cfaf67c10c",
+          "134444": "0000000305dc9b1fc7f5a80db1775504bfe8269d2d1212a50012f318846fd762",
+          "168000": "000000259a253a9ac6d87ffb829d4be85a8b5f2f8bf2afb18888248c36d000db",
+          "193000": "0000002e0d43bc178b6956d69ff6a5b3801e3f1845e5e3886546852c00711b9f",
+          "210000": "0000003848bb322d9f644bb8349e7cc842c5020f5167e946410cd3e8bb676523",
+          "216116": "0000007c05a79cbb762d53539939aa7ca75f9003bcff9718e8abe56db1096c73",
+          "225430": "000001366e106deb7e4b5f5b1f20037035fd27198b881830fa2efda89e1cef31",
+          "250000": "000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06"
+        },
+        "source": "fc45c09c63 src/kernel/chainparams.cpp:176-188, the Whive v29 build the live mainnet nodes run. Every hash is on the main chain (getblockhash on mujina, 2027-01-01).",
+        "why": "v29 rejects a fork that branches off below the highest checkpoint it has indexed (bad-fork-prior-to-checkpoint). Upstream removed checkpoints in v30 (#31649); keeping them keeps v31 from accepting a deep reorg that live nodes reject. Not a new rule for the network. A newer checkpoint would be a new restriction and needs its own decision."
       }
     },
     "test": {
