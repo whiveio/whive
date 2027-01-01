@@ -98,10 +98,11 @@
           "210000": "0000003848bb322d9f644bb8349e7cc842c5020f5167e946410cd3e8bb676523",
           "216116": "0000007c05a79cbb762d53539939aa7ca75f9003bcff9718e8abe56db1096c73",
           "225430": "000001366e106deb7e4b5f5b1f20037035fd27198b881830fa2efda89e1cef31",
-          "250000": "000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06"
+          "250000": "000000a7d49c4f4a6110e6e4e2224a72c7c57fa1d1d7fcef945758117d2fab06",
+          "354000": "0000065b5792d49c7a773a42c9f48ae4fc135666de36a30eeed973bd67e8eb9f"
         },
-        "source": "fc45c09c63 src/kernel/chainparams.cpp:176-188, the Whive v29 build the live mainnet nodes run. Every hash is on the main chain (getblockhash on mujina, 2027-01-01).",
-        "why": "v29 rejects a fork that branches off below the highest checkpoint it has indexed (bad-fork-prior-to-checkpoint). Upstream removed checkpoints in v30 (#31649); keeping them keeps v31 from accepting a deep reorg that live nodes reject. Not a new rule for the network. A newer checkpoint would be a new restriction and needs its own decision."
+        "source": "11111 to 250000: fc45c09c63 src/kernel/chainparams.cpp:176-188, the Whive v29 build the live mainnet nodes run. 354000: added 2027-01-01 by owner decision; the same block as default_assume_valid, identical on mujina (live v29) and on a v31 node synced from genesis. Every hash is on the main chain (getblockhash on mujina, 2027-01-01).",
+        "why": "v29 rejects a fork that branches off below the highest checkpoint it has indexed (bad-fork-prior-to-checkpoint). Upstream removed checkpoints in v30 (#31649); keeping v29's 11 keeps v31 from accepting a deep reorg that live nodes reject. The 354000 checkpoint is a new restriction (soft, not a hard fork): honest nodes already follow that chain, and a synced v31 node refuses any reorg that forks below it."
       }
     },
     "test": {
