@@ -63,6 +63,7 @@
 #include <util/trace.h>
 #include <util/translation.h>
 #include <validationinterface.h>
+#include <whive/checkpoints.h>
 
 #include <algorithm>
 #include <cassert>
@@ -4135,6 +4136,14 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, BlockValidatio
     const Consensus::Params& consensusParams = chainman.GetConsensus();
     if (block.nBits != GetNextWorkRequired(pindexPrev, &block, consensusParams))
         return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "bad-diffbits", "incorrect proof of work");
+
+    // Whive: don't accept a fork from the main chain below the last checkpoint
+    // in the block index, as Whive v29 nodes do (see whive/checkpoints.h).
+    const CBlockIndex* pcheckpoint{whive::GetLastCheckpoint(whive::GetCheckpoints(chainman.GetParams().GetChainType()), blockman)};
+    if (pcheckpoint && nHeight < pcheckpoint->nHeight) {
+        LogDebug(BCLog::VALIDATION, "forked chain older than last checkpoint (height %d)\n", nHeight);
+        return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "bad-fork-prior-to-checkpoint");
+    }
 
     // Check timestamp against prev
     if (block.GetBlockTime() <= pindexPrev->GetMedianTimePast())

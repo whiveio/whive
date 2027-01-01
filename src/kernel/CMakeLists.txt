@@ -80,6 +80,7 @@ add_library(bitcoinkernel
   ../util/time.cpp
   ../util/tokenpipe.cpp
   ../validation.cpp
+  ../whive/checkpoints.cpp
   ../validationinterface.cpp
   ../versionbits.cpp
   $<TARGET_OBJECTS:bitcoin_clientversion>
